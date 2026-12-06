@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+workers.json
+.notion-ids.json
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log

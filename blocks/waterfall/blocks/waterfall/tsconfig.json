@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2024", "module": "ESNext", "moduleResolution": "bundler",
+    "strict": true, "noUnusedLocals": true, "noUnusedParameters": true,
+    "types": ["vite/client", "node"], "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "skipLibCheck": true, "isolatedModules": true, "jsx": "react-jsx",
+    "allowImportingTsExtensions": true, "noEmit": true
+  },
+  "include": ["src", "preview", "vite.config.ts", "../../seed"]
+}

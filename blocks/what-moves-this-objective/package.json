@@ -1,0 +1,39 @@
+{
+  "name": "what-moves-this-objective",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Notion custom block for the page layout of an Objectives database: which key result to push, and a check-in.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit && tsc -p blocks/what-moves-this-objective/tsconfig.json --noEmit",
+    "test": "vitest run",
+    "build:block": "cd blocks/what-moves-this-objective && npx vite build",
+    "setup": "node scripts/setup.mjs",
+    "seed": "node scripts/seed.mjs",
+    "verify": "node scripts/verify.mjs",
+    "samples": "node scripts/samples.mjs",
+    "dev": "node scripts/samples.mjs && ntn workers customblocks dev"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@fontsource/barlow": "^5.3.0",
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "@notionhq/custom-blocks": "^0.7.0",
+    "@notionhq/custom-blocks-dev-shell": "^0.5.0",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@notionhq/workers": "^0.9.10"
+  }
+}

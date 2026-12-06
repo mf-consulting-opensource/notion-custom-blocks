@@ -1,0 +1,63 @@
+@import "@fontsource/barlow-semi-condensed/latin-400.css";
+@import "@fontsource/barlow-semi-condensed/latin-500.css";
+@import "@fontsource/barlow-semi-condensed/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-600.css";
+
+/* Same drafting paper, deep green ink and single critical red as the Waterfall page block. */
+:root {
+  --paper: #f4f8f6;
+  --sheet: #fff;
+  --ink: #10302c;
+  --soft: #4a6560;
+  --line: #cfdcd8;
+  --faint: #e4ecea;
+  --bar: #5f9389;
+  --done: #b9cbc7;
+  --red: #d2341a;
+  --red-wash: #fbe6e1;
+  --on: #dcebe7;
+  color-scheme: light;
+}
+:root[data-look="dark"] {
+  --paper: #10201e;
+  --sheet: #172b28;
+  --ink: #e9f3f0;
+  --soft: #a3bbb5;
+  --line: #34504b;
+  --faint: #223a36;
+  --bar: #5d9a8f;
+  --done: #3c5751;
+  --red: #ff6d4f;
+  --red-wash: #43211a;
+  --on: #23413c;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: transparent; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+button:disabled { cursor: default; }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.app, .state {
+  font: 400 16px/1.35 "Barlow Semi Condensed", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.app { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.state { padding: 24px 16px; max-width: 40em; }
+.soft { color: var(--soft); }
+.red { color: var(--red); }
+.issue { padding: 8px 12px; background: var(--red-wash); border-radius: 4px; }
+.btn { min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 4px; font-weight: 500; white-space: nowrap; background: var(--sheet); }
+.btn:hover:not(:disabled) { border-color: var(--ink); }
+.btn:disabled { opacity: 0.5; }
+.btn.main { background: var(--ink); border-color: var(--ink); color: var(--paper); font-weight: 600; }
+.btn.main:hover:not(:disabled) { opacity: 0.88; }
+.link { font-weight: 500; }
+.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.dia { display: inline-block; width: 10px; height: 10px; flex: none; transform: rotate(45deg); border-radius: 1px; background: currentColor; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

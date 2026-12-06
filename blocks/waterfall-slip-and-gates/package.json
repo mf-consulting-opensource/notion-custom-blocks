@@ -1,0 +1,35 @@
+{
+  "name": "waterfall-slip-and-gates",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test test/engine.test.ts test/native.test.ts",
+    "check": "tsc --noEmit && tsc -p tsconfig.blocks.json",
+    "build:block": "cd blocks/slip && vite build && cd ../gates && vite build",
+    "preview": "cd preview && vite --open",
+    "dev": "ntn workers customblocks dev",
+    "setup": "node scripts/setup.ts",
+    "seed": "node scripts/setup.ts --seed"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "@fontsource/barlow-semi-condensed": "^5.3.0",
+    "@notionhq/custom-blocks": "0.7.0",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4"
+  },
+  "dependencies": {
+    "@notionhq/workers": "0.9.10"
+  }
+}

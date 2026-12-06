@@ -1,0 +1,18 @@
+{
+  "type": "worker",
+  "name": "Scores",
+  "rows": [
+    { "id": "sample-you", "lanterns_lit": 0, "pilot": "You", "role": "Player" },
+    { "id": "sample-1", "lanterns_lit": 2, "pilot": "Mabel Thrift", "role": "Rival", "set_on": { "start": "2026-01-14" } },
+    { "id": "sample-2", "lanterns_lit": 5, "pilot": "Teodor Lark", "role": "Rival", "set_on": { "start": "2026-01-11" } },
+    { "id": "sample-3", "lanterns_lit": 9, "pilot": "Ines Quill", "role": "Rival", "set_on": { "start": "2026-01-13" } },
+    { "id": "sample-4", "lanterns_lit": 16, "pilot": "Bram Tansy", "role": "Rival", "set_on": { "start": "2026-01-12" } },
+    { "id": "sample-5", "lanterns_lit": 24, "pilot": "Odile Farrow", "role": "Rival", "set_on": { "start": "2026-01-10" } }
+  ],
+  "schema": {
+    "lanterns_lit": { "name": "Lanterns lit", "type": "number" },
+    "pilot": { "name": "Pilot", "type": "title" },
+    "role": { "name": "Role", "type": "select" },
+    "set_on": { "name": "Set on", "type": "date" }
+  }
+}

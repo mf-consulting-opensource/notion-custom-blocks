@@ -1,0 +1,74 @@
+@import "../../../shared/base.css";
+
+s { color: var(--soft); text-decoration-thickness: 2px; }
+.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px 32px; padding: 16px 20px 14px; }
+.top h1 { font: 600 44px/1 "Barlow Condensed", sans-serif; margin: 2px 0 6px; text-wrap: balance; }
+.sub { font-size: 18px; }
+.delivery { text-align: right; flex: none; }
+.delivery .date { display: flex; align-items: baseline; justify-content: flex-end; gap: 12px; font: 600 34px/1.1 "Barlow Condensed", sans-serif; }
+.delivery .date s { font-size: 24px; }
+.delivery strong { font-weight: 600; }
+.delivery[data-late] strong { color: var(--red); }
+.app > .issue { margin: 0 20px 12px; }
+
+.tick { width: 14px; height: 14px; flex: none; }
+.tick path { fill: none; stroke: currentColor; stroke-width: 2; }
+.passed { display: flex; flex-wrap: wrap; border-top: 1px solid var(--line); }
+.passed button { display: flex; align-items: center; gap: 8px; padding: 9px 20px; border-right: 1px solid var(--line); }
+.passed button:hover, .passed button[aria-pressed="true"] { background: var(--on); }
+
+.gates { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); border-top: 1px solid var(--line); background: var(--line); gap: 1px; }
+.gate { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 14px 20px 16px; background: var(--paper); }
+.gate:hover { background: var(--faint); }
+.gate[aria-pressed="true"] { background: var(--sheet); }
+.gate[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--ink); }
+.gate:focus-visible { outline-offset: -3px; }
+.gate .when { font: 600 28px/1.1 "Barlow Condensed", sans-serif; }
+.gate .when[data-late] { color: var(--red); }
+.gate .title { font-size: 18px; font-weight: 500; }
+.gate b { font-weight: 600; }
+
+/* The ground is the bottom border. The rail runs behind the posts that still stand. */
+.fence { display: flex; align-items: flex-end; gap: 3px; height: 78px; margin: 14px 0 8px; border-bottom: 3px solid var(--ink); }
+.fence i { flex: 1; max-width: 22px; height: 64px; background: var(--bar); border-radius: 3px 3px 0 0; transition: height 0.7s cubic-bezier(0.5, 0, 0.2, 1), background-color 0.4s; }
+.fence i[data-state="ready"] { background: var(--ink); }
+.fence i[data-state="holding"] { height: 78px; background: var(--red); }
+.fence i[data-state="done"] { height: 9px; background: var(--done); border-radius: 1px 1px 0 0; }
+.tally { font-size: 17px; }
+.status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.by { display: grid; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.by b { font-size: 18px; line-height: 1.25; }
+
+.panel { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 20px 36px; padding: 20px 20px 24px; background: var(--sheet); border-top: 1px solid var(--line); }
+.now h2 { font: 600 32px/1.05 "Barlow Condensed", sans-serif; margin: 2px 0 6px; }
+.blocker { animation: arrive 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+@keyframes arrive { from { transform: translateX(18px); opacity: 0; } }
+.blocker .soft + .acts, .now .acts { margin-top: 12px; }
+.acts { display: flex; gap: 8px; }
+.last { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.undo { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.now .issue { margin-top: 12px; }
+.list h3 { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+.row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; padding: 7px 0; border-top: 1px solid var(--line); }
+.row > span:last-child { grid-column: 1 / -1; }
+.small { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.list > p { padding: 7px 0; border-top: 1px solid var(--line); }
+
+.key { display: flex; flex-wrap: wrap; gap: 4px 22px; padding: 9px 20px 10px; border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; }
+.key span { display: flex; align-items: center; gap: 7px; }
+.key i { width: 9px; height: 15px; border-radius: 2px 2px 0 0; background: var(--bar); }
+.key i[data-state="ready"] { background: var(--ink); }
+.key i[data-state="holding"] { background: var(--red); }
+.key i[data-state="done"] { height: 6px; align-self: flex-end; margin-bottom: 3px; background: var(--done); }
+
+@media (max-width: 980px) {
+  .gates { grid-template-columns: 1fr 1fr; }
+  .panel { grid-template-columns: 1fr 1fr; }
+  .now { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .top { flex-direction: column; align-items: stretch; }
+  .delivery { text-align: left; }
+  .delivery .date { justify-content: flex-start; }
+  .gates, .panel { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,22 @@
+/* Additions to prototype.css for this block: a fixed-height frame inside the Notion page,
+   the "sending is simulated" chip, the simulated publisher's error line, and the
+   highlight when Week brings a just-queued post into view. */
+#root{height:760px}
+.write,.sigs,.week,.pubpage{min-height:708px} /* #root 760 − topbar 52 */
+.stage{padding-top:26px}
+.dock{margin-top:20px}
+.mets .ft{flex-wrap:wrap;gap:6px}
+
+/* Always visible: this block doesn't publish anything. */
+.sim-chip{align-self:center;font-size:12px;font-weight:500;color:var(--accent-ink);background:var(--accent-soft);border-radius:6px;padding:3px 9px;white-space:nowrap;margin-right:8px}
+.sim-problem{position:fixed;left:16px;right:16px;bottom:12px;z-index:70;padding:10px 14px;border-radius:10px;background:var(--card);box-shadow:0 0 0 1px var(--red-line),var(--shadow-3);font-size:14px}
+.landed .fc{animation:landed 2.6s var(--ease)}
+@keyframes landed{0%{box-shadow:0 0 0 2px var(--accent),0 0 0 12px var(--accent-soft);transform:scale(.985)}25%{transform:none}60%{box-shadow:0 0 0 2px var(--accent),0 0 0 8px var(--accent-soft)}100%{box-shadow:0 0 0 1px var(--line-2),var(--shadow-2)}}
+@media (max-width:860px){ .rc-acts{flex-wrap:wrap} .topbar{gap:18px;padding:0 16px} .clock{display:none} }
+/* About 1200px wide: the card moves left so the fold note beside it isn't cut off. */
+@container (min-width:781px) and (max-width:930px){ .shell{margin-right:150px} }
+/* Week scrolls to the new post: its side column stays in view. */
+.screen,.week{flex:1 0 auto}
+.week .side{position:sticky;top:0;align-self:start;min-height:708px}
+@media (max-width:860px){ .rc-acts kbd{display:none} .tools{flex-wrap:wrap;justify-content:center;height:auto} }
+.open-failed{font-size:13px;color:var(--red,#b3261e)}
