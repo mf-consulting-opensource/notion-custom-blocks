@@ -17,12 +17,14 @@ layout. Your data stays in plain Notion databases, so agents, automations and ot
 | [Energy](blocks/energy/) | Today's tasks laid under the energy curve of a day; drag to re-plan. | Database view |
 | [Grove](blocks/grove/) | Focused work grows into trees; finished tasks plant a grove with a streak. | Custom page |
 | [OKR visualiser](blocks/okr-visualiser/) | Objectives as tanks of key results; drag a key result and save a check-in. | Page block |
-| [What moves this objective](blocks/what-moves-this-objective/) | On every objective: which key result to push, and pace through the quarter. | Layout module |
+| [What moves this objective](blocks/what-moves-this-objective/) | On every objective: which key result to push, and pace through the quarter. | Layout module (experimental) |
 | [Waterfall](blocks/waterfall/) | A Gantt plan with dependencies; slip a task and see everything that moves before you apply it. | Page block |
-| [If this slips + Gates](blocks/waterfall-slip-and-gates/) | The same plan inside the database: a slip module on each task, and a Gates view of milestones. | Layout module + database view |
+| [If this slips + Gates](blocks/waterfall-slip-and-gates/) | The same plan inside the database: a slip module on each task, and a Gates view of milestones. | Layout module (experimental) + database view |
 | [Social scheduler](blocks/social-scheduler/) | Write LinkedIn posts from your ideas, see the "…more" fold, schedule them. Sending is simulated. | Page block |
 | [Documents](blocks/documents/) | Invoices and contracts with a live paper preview and PDF export. | Page block |
 | [Wick](blocks/arcade/) | A one-button flying game whose high scores are saved to Notion. | Page block |
+
+**Experimental:** What moves this objective and the If this slips module are built for a database page layout, but in the custom blocks beta Notion doesn't yet offer layout instances the approval to read the page they sit on, so there they show a "not approved" message. Until that changes, add them to each row's page (or the database's page template) and approve once per page; the Gates view is not affected.
 
 <table>
 <tr>
