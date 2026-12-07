@@ -14,6 +14,17 @@ function Block() {
   return <ContainingTask page={page.page} />
 }
 
+// In a database page layout Notion does not yet ask the viewer to approve reading the containing page (custom blocks
+// beta, December 2026), so the read fails with grant_required. On the task's own page Notion asks once and it works.
+function NotApproved() {
+  return (
+    <p className="state" role="alert">
+      Notion has not approved reading this page. In a database page layout Notion does not ask for that approval yet,
+      so add the block to the task page itself instead: type /waterfall-slip in the page.
+    </p>
+  )
+}
+
 function ContainingTask({ page }: { page: NotionPage }) {
   const snapshot = usePage(page)
   const tasks = useTasks()
@@ -26,6 +37,7 @@ function ContainingTask({ page }: { page: NotionPage }) {
     if (snapshot.status === "success") setLastPageId(pageId)
   }, [snapshot.status, pageId])
 
+  if (snapshot.status === "error" && snapshot.error.code === "grant_required") return <NotApproved />
   if (snapshot.status === "error") return <p className="state" role="alert">{snapshot.error.message}</p>
   const loading = snapshot.status === "loading"
   if (loading && !lastPageId) return <p className="state" role="status">Loading the plan…</p>
