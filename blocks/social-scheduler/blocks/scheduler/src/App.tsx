@@ -1,17 +1,15 @@
 // Social scheduler custom block: Inbox · Write · Week · Published.
-import type { NotionPage } from "@notionhq/custom-blocks/pages"
-import { openPage } from "@notionhq/custom-blocks/navigation"
-import { pageId } from "./pageId.ts"
+import { openRow } from "./pageId.ts"
 import { useTheme } from "@notionhq/custom-blocks/react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { sentText } from "./lib/mentions.ts"
 import { cutList } from "./lib/cut-list.ts"
 import { hook } from "./cards.tsx"
 import { CutPanel } from "./Cuts.tsx"
-import { archivePost, createPost, createSignal, nid, postingNow, requestAction, requestEdit, requestSend, saveText, setSignalStatus, toPost, unarchivePost, useCuts, usePosts, useSignals, type Post, type Signal, type When } from "./data.ts"
+import { archivePost, createPost, createSignal, nid, postingNow, requestAction, requestEdit, requestSend, saveText, setSignalStatus, toPost, unarchivePost, useCuts, usePosts, useSignals, type Post, type RowPage, type Signal, type When } from "./data.ts"
 import { Icon, Logo } from "./icons.tsx"
 import { Inbox, SourcePanel } from "./Inbox.tsx"
-import { hide, NO_DELETES, restore, saved, settle, visible } from "./deletes.ts"
+import { hide, NO_DELETES, restore, savedText, settle, visible } from "./deletes.ts"
 import { Picker } from "./Picker.tsx"
 import { Published } from "./Published.tsx"
 import { dayLabel, hm, nextFreeSlot, relShort, TZ } from "./time.ts"
@@ -75,8 +73,8 @@ export function App() {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   /** Rows whose archive is in flight: one delete per row. */
   const archiving = useRef(new Set<string>())
-  const refs = useRef(new Map<string, NotionPage>())
-  const creating = useRef(new Map<number, Promise<NotionPage>>())
+  const refs = useRef(new Map<string, RowPage>())
+  const creating = useRef(new Map<number, Promise<RowPage>>())
   const pendingSignal = useRef(new Map<number, Promise<string | null>>())
   /** Draft seq → the row status when ⌘↵ was pressed; one request per press until that status changes. */
   const sendingNow = useRef(new Map<number, string>())
@@ -175,7 +173,7 @@ export function App() {
   )
 
   /** Creates draft `seq`'s row once (later calls get the same promise). */
-  const startRow = (seq: number, value: string, signalId: string | null, cutId: string | null): Promise<NotionPage> => {
+  const startRow = (seq: number, value: string, signalId: string | null, cutId: string | null): Promise<RowPage> => {
     let pending = creating.current.get(seq)
     if (!pending) {
       pending = (async () => {
@@ -183,7 +181,7 @@ export function App() {
         const sid = signalId ?? (waiting ? await waiting : null) ?? undefined
         return createPost({ text: value, ...(sid ? { signalId: sid } : {}), ...(cutId ? { socialCutId: cutId } : {}) }).then((ref) => ({ ref, sid }))
       })().then(({ ref, sid }) => {
-        const key = nid(ref.getKey())
+        const key = nid(ref.target.pageId)
         refs.current.set(key, ref)
         // Only the draft that asked for this row gets its key.
         setCur((c) => (c.seq === seq ? { ...c, key } : c))
@@ -202,7 +200,7 @@ export function App() {
 
   /** Ensures the current post has a row (created on first text, or at once for a cut) and returns its reference. */
   const ensureRow = useCallback(
-    async (value: string): Promise<NotionPage> => {
+    async (value: string): Promise<RowPage> => {
       if (cur.key) {
         const r = refOf(cur.key)
         if (r) return r
@@ -224,7 +222,7 @@ export function App() {
       try {
         const ref = await ensureRow(value)
         const after = await saveText(ref, value)
-        setDeletes((d) => saved(d, after))
+        setDeletes((d) => savedText(d, nid(ref.target.pageId), value, after))
         return true
       } catch (err) {
         fail(err)
@@ -242,7 +240,7 @@ export function App() {
     }, 600)
   }
 
-  const flush = async (): Promise<NotionPage | null> => {
+  const flush = async (): Promise<RowPage | null> => {
     if (saveTimer.current) clearTimeout(saveTimer.current)
     pendingSave.current = null
     if (!text.trim() && !post?.media.length && !cutKey) return null
@@ -250,7 +248,7 @@ export function App() {
     await activeSave.current?.catch(() => undefined)
     const ref = await ensureRow(text)
     const after = await saveText(ref, text)
-    setDeletes((d) => saved(d, after))
+    setDeletes((d) => savedText(d, nid(ref.target.pageId), text, after))
     setSaving(false)
     return ref
   }
@@ -316,7 +314,7 @@ export function App() {
         sendingNow.current.delete(seq)
         return false
       }
-      const key = nid(ref.getKey())
+      const key = nid(ref.target.pageId)
       await requestSend(ref, when, text, pressedAt)
       setLastSend({ key, acceptedAt: null })
       return true
@@ -450,7 +448,7 @@ export function App() {
       act: () =>
         void unarchivePost(p.ref).then(
           (back) => {
-            setDeletes((d) => restore(d, back))
+            setDeletes((d) => restore(d, back ?? p))
             toast(wasQueued ? "Restored as a draft — schedule it again if it should go out" : "Restored")
           },
           (err) => toast(`Notion didn't restore that: ${(err as Error).message}`),
@@ -542,7 +540,10 @@ export function App() {
     if (cutKey) return toast("This post's media is the social cut")
     try {
       const ref = cur.key ? refOf(cur.key) : await ensureRow(text)
-      if (ref) await openPage(pageId(ref.getKey()), { mode: "side_peek" })
+      if (ref) {
+        const opened = await openRow(ref.target.pageId)
+        if (opened.status === "error") toast(opened.error.message)
+      }
     } catch (err) {
       fail(err)
     }
@@ -557,7 +558,7 @@ export function App() {
   /* ---------- signals (Inbox) ---------- */
   const capture = async (title: string, thenWrite: boolean) => {
     const created = createSignal(title).then(
-      (ref) => nid(ref.getKey()),
+      (ref) => nid(ref.target.pageId),
       (err) => {
         fail(err)
         return null
@@ -797,7 +798,7 @@ export function App() {
                     if (!ref) throw new Error("row not loaded")
                     const fresh = await ref.get()
                     if (fresh.status !== "success") throw new Error(fresh.error.message)
-                    const { dropped } = stillValid([m], [toPost(ref, fresh.page)], new Date())
+                    const { dropped } = stillValid([m], [toPost(ref, fresh.data)], new Date())
                     if (dropped[0]) {
                       skipped.push(m)
                       toast(`Skipped a move: ${dropped[0].why.toLowerCase()}`)

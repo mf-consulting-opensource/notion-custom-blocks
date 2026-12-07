@@ -11,11 +11,13 @@ const rows = new Map<string, Row>()
 const listeners = new Set<() => void>()
 let seq = 0
 const uuid = () => `00000000-0000-4000-8000-${String(++seq).padStart(12, "0")}`
-const texts = (a: Any[]) => a.map((t) => ({ ...t, plain_text: t.text?.content ?? "" }))
+const texts = (a: Any[]) => a.map((t) => ({ ...t, plainText: t.text?.content ?? "" }))
 function typed(v: Any): Any {
   const type = v.type ?? Object.keys(v)[0]!
-  const val = type === "title" || type === "rich_text" ? texts(v[type]) : type === "files" ? v.files.map((f: Any) => ({ name: f.name, type: "external", external: { url: `./${f.name}` } })) : v[type]
-  return { type, [type]: val }
+  const field = type === "rich_text" ? "richText" : type === "multi_select" ? "multiSelect" : type
+  const payload = v[field] ?? v[type]
+  const val = type === "title" || type === "rich_text" ? texts(payload) : type === "files" ? v.files.map((f: Any) => ({ name: f.name, type: "external", external: { url: `./${f.name}` } })) : payload
+  return { type, [field]: val }
 }
 const put = (source: string, props: Record<string, Any>, hoursAgo = 0): string => {
   const key = uuid()
@@ -34,20 +36,20 @@ if (!new URLSearchParams(location.search).has("empty")) {
 }
 
 const changed = () => listeners.forEach((l) => l())
-const data = (r: Row) => ({ pageKey: r.key, createdTime: r.created, lastEditedTime: r.edited, getPropertyByKey: (k: string) => r.props[k] ?? null })
+const data = (r: Row) => ({ createdTime: r.created, lastEditedTime: r.edited, getPropertyByKey: (k: string) => r.props[k] ?? null })
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const ref = (key: string) => ({
-  getKey: () => key,
-  get: async () => ({ status: "success", page: data(rows.get(key)!) }),
+  target: { type: "data_source_descendant", dataSourceKey: rows.get(key)!.source, pageId: key },
+  get: async () => ({ status: "success", page: refOf(key), data: data(rows.get(key)!) }),
   updateByKey: async ({ properties }: Any) => {
     await wait(180)
     const r = rows.get(key)!
     rows.set(key, { ...r, props: { ...r.props, ...Object.fromEntries(Object.entries(properties).map(([k, v]) => [k, typed(v)])) }, edited: new Date().toISOString() })
     changed()
-    return { status: "success", page: data(rows.get(key)!) }
+    return { status: "success" }
   },
-  archive: async () => (rows.set(key, { ...rows.get(key)!, archived: true }), changed(), { status: "success", page: data(rows.get(key)!) }),
-  unarchive: async () => (rows.set(key, { ...rows.get(key)!, archived: false }), changed(), { status: "success", page: data(rows.get(key)!) }),
+  archive: async () => (rows.set(key, { ...rows.get(key)!, archived: true }), changed(), { status: "success" }),
+  unarchive: async () => (rows.set(key, { ...rows.get(key)!, archived: false }), changed(), { status: "success" }),
 })
 const refs = new Map<string, Any>()
 const refOf = (key: string) => refs.get(key) ?? (refs.set(key, ref(key)), refs.get(key))
@@ -69,7 +71,7 @@ export function useQuerySubscription(q: Any, _o?: Any) {
     return () => void listeners.delete(l)
   }, [])
   const items = [...rows.values()].filter((r) => r.source === q.source && !r.archived && passes(r, q.filter)).map((r) => ({ page: refOf(r.key), data: data(r) }))
-  return { status: "success", value: { items, isLoading: false, hasMore: false } }
+  return { status: "success", items, hasMore: false }
 }
 export const useTheme = () => (new URLSearchParams(location.search).get("theme") === "dark" ? "dark" : "light")
 export const NotionCustomBlock = ({ children }: { children: ReactNode }) => children
@@ -77,8 +79,9 @@ export async function createPage({ parent, properties }: Any) {
   await wait(250)
   const key = put(parent.dataSourceKey, properties)
   changed()
-  return { status: "success", page: refOf(key), data: data(rows.get(key)!) }
+  return { status: "success", page: refOf(key) }
 }
-export const openPage = async (key: string) => ((window as Any).opened = key, { status: "success", pageKey: key })
+export const NotionPage = { fromId: (pageId: string) => ({ target: { type: "page_id", pageId } }) }
+export const openPage = async (page: { target: { pageId: string } }) => (Object.assign(window, { opened: page.target.pageId }), { status: "success" })
 export const openExternalUrl = async () => ({ status: "success" })
 ;(window as Any).rows = () => [...rows.values()]

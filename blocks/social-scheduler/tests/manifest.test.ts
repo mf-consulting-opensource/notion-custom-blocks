@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest"
 import { DATA_SOURCES } from "../src/manifest.ts"
 import { toProperties } from "../blocks/scheduler/src/SimulatedPublisher.tsx"
 
-vi.mock("@notionhq/custom-blocks/react", () => ({ useQuerySubscription: () => ({ status: "loading" }) }))
+vi.mock("@notionhq/custom-blocks/react", () => ({ useQuerySubscription: () => ({ status: "loading", items: [], hasMore: false }) }))
 vi.mock("@notionhq/custom-blocks/data-sources", () => ({ NotionDataSource: {} }))
 vi.mock("@notionhq/custom-blocks/pages", () => ({}))
 

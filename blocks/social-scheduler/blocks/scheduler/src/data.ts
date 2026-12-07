@@ -7,7 +7,7 @@
 import { AUTHOR } from "./author.ts"
 import { TZ } from "./time.ts"
 import { NotionDataSource } from "@notionhq/custom-blocks/data-sources"
-import { createPage, type NotionPage, type NotionPageData } from "@notionhq/custom-blocks/pages"
+import { createPage, type NotionPage, type NotionPageData, type PageTarget } from "@notionhq/custom-blocks/pages"
 import { useQuerySubscription } from "@notionhq/custom-blocks/react"
 import { useRef } from "react"
 import { entityFrom, KIND_LABEL, type MentionEntity } from "./lib/mentions.ts"
@@ -15,12 +15,14 @@ import type { CutFacts } from "./lib/cut-list.ts"
 import { richText } from "./lib/rich-text.ts"
 import { newRequest, parseRequest, type RequestAction, type SendRequest } from "./lib/request.ts"
 
+export type RowPage = NotionPage<Extract<PageTarget, { pageId: string }>>
+
 export type UiStatus = "draft" | "sending" | "scheduled" | "published" | "failed"
-export type MediaItem = { name: string; url: string; kind: "image" | "video" | "document" }
+export type MediaItem = { name: string; url: string; kind: "image" | "video" | "document" } | { name: string; kind: "unavailable" }
 
 export type Post = {
   key: string
-  ref: NotionPage
+  ref: RowPage
   title: string
   text: string
   /** The block acts only on `Personal` rows; other accounts can appear through the Send Status query. */
@@ -48,7 +50,7 @@ export type Post = {
 
 /** A row of Cuts (read-only here, but for its LinkedIn Posts relation). */
 export type Cut = CutFacts & {
-  ref: NotionPage
+  ref: RowPage
   name: string
   start: number | null
   length: number | null
@@ -61,7 +63,7 @@ export type Cut = CutFacts & {
 
 export type Signal = {
   key: string
-  ref: NotionPage
+  ref: RowPage
   title: string
   status: string
   capturedBy: string[]
@@ -77,23 +79,27 @@ export const nid = (id: string) => id.replace(/-/g, "").toLowerCase()
 
 type Prop = ReturnType<NotionPageData["getPropertyByKey"]>
 const text = (p: Prop): string => {
-  if (!p) return ""
-  if (p.type === "title") return p.title.map((t) => t.plain_text).join("")
-  if (p.type === "rich_text") return p.rich_text.map((t) => t.plain_text).join("")
+  if (!p || p.restricted) return ""
+  if (p.type === "title") return p.title.map((t) => t.plainText).join("")
+  if (p.type === "rich_text") return p.richText.map((t) => t.plainText).join("")
   return ""
 }
 const option = (p: Prop): string | null => (p?.type === "select" ? (p.select?.name ?? null) : p?.type === "status" ? (p.status?.name ?? null) : null)
 const date = (p: Prop): string | null => (p?.type === "date" ? (p.date?.start ?? null) : null)
 const num = (p: Prop): number | null => (p?.type === "number" && typeof p.number === "number" ? p.number : null)
-const ids = (p: Prop): string[] => (p?.type === "relation" ? p.relation.map((r) => nid(r.id)) : [])
+const ids = (p: Prop): string[] => (p?.type === "relation" ? (p.relation ?? []).map((r) => nid(r.id)) : [])
 const url = (p: Prop): string | null => (p?.type === "url" ? (p.url ?? null) : null)
-const multi = (p: Prop): string[] => (p?.type === "multi_select" ? p.multi_select.map((o) => o.name ?? "") : [])
+const multi = (p: Prop): string[] => (p?.type === "multi_select" ? (p.multiSelect ?? []).map((o) => o.name ?? "") : [])
 
-const kindOf = (name: string): MediaItem["kind"] => (/\.(mp4|mov|m4v|webm)$/i.test(name) ? "video" : /\.pdf$/i.test(name) ? "document" : "image")
-const files = (p: Prop): MediaItem[] =>
-  p?.type === "files" ? p.files.filter((f) => f.type !== "unavailable").map((f) => ({ name: f.name, url: f.type === "file" ? f.file.url : f.external.url, kind: kindOf(f.name) })) : []
+const kindOf = (name: string): Exclude<MediaItem["kind"], "unavailable"> => (/\.(mp4|mov|m4v|webm)$/i.test(name) ? "video" : /\.pdf$/i.test(name) ? "document" : "image")
+function files(p: Prop): MediaItem[] {
+  if (p?.type !== "files") return []
+  return (p.files ?? []).map(f => f.type === "unavailable"
+    ? { kind: "unavailable", name: f.name ?? "Attachment" }
+    : { kind: kindOf(f.name), name: f.name, url: f.type === "file" ? f.file.url : f.external.url })
+}
 
-export function toPost(page: NotionPage, d: NotionPageData): Post {
+export function toPost(page: RowPage, d: NotionPageData): Post {
   const g = (k: string) => d.getPropertyByKey(k)
   const sendStatus = option(g("sendStatus"))
   const linkedinStatus = option(g("linkedinStatus"))
@@ -113,7 +119,7 @@ export function toPost(page: NotionPage, d: NotionPageData): Post {
   // A post-now the queue accepted is going out: nothing can move, edit or take it back, so it reads as sending until the publisher marks it sent.
   if (status === "scheduled" && option(g("scheduleMode")) === NOW) status = "sending"
   return {
-    key: nid(page.getKey()),
+    key: nid(page.target.pageId),
     ref: page,
     title: text(g("title")),
     text: text(g("content")),
@@ -147,10 +153,10 @@ export function toPost(page: NotionPage, d: NotionPageData): Post {
   }
 }
 
-function toSignal(page: NotionPage, d: NotionPageData): Signal {
+function toSignal(page: RowPage, d: NotionPageData): Signal {
   const g = (k: string) => d.getPropertyByKey(k)
   return {
-    key: nid(page.getKey()),
+    key: nid(page.target.pageId),
     ref: page,
     title: text(g("title")),
     status: option(g("status")) ?? "Unprocessed",
@@ -163,10 +169,10 @@ function toSignal(page: NotionPage, d: NotionPageData): Signal {
   }
 }
 
-function toCut(page: NotionPage, d: NotionPageData): Cut {
+function toCut(page: RowPage, d: NotionPageData): Cut {
   const g = (k: string) => d.getPropertyByKey(k)
   return {
-    key: nid(page.getKey()),
+    key: nid(page.target.pageId),
     ref: page,
     name: text(g("name")),
     status: option(g("status")),
@@ -207,7 +213,8 @@ export function holdLastGood(last: ReadyPosts | null, next: PostsLoad): PostsLoa
 export function usePosts(): PostsLoad {
   const lastGood = useRef<ReadyPosts | null>(null)
   const result = queryPosts()
-  if (result.status === "ready") lastGood.current = result
+  if (result.status === "loading") lastGood.current = null
+  if (result.status === "ready" && !result.refreshing) lastGood.current = result
   return holdLastGood(lastGood.current, result)
 }
 
@@ -225,15 +232,16 @@ function queryPosts(): PostsLoad {
     { limit: 300 },
   )
   const sent = useQuerySubscription(
-    source.createQuery({ filter: { key: "sendStatus", select: { is_not_empty: true } }, sorts: [{ key: "scheduledFor", direction: "descending" }] }),
+    source.createQuery({ filter: { key: "sendStatus", select: { isNotEmpty: true } }, sorts: [{ key: "scheduledFor", direction: "descending" }] }),
     { limit: 500 },
   )
   if (drafts.status === "error") return { status: "error", message: drafts.error.message }
   if (sent.status === "error") return { status: "error", message: sent.error.message }
-  if (drafts.status === "loading" || sent.status === "loading") return { status: "loading" }
+  const refreshing = drafts.status === "loading" || sent.status === "loading"
+  if ((drafts.status === "loading" && !drafts.items.length) || (sent.status === "loading" && !sent.items.length)) return { status: "loading" }
   const byKey = new Map<string, Post>()
-  for (const item of [...drafts.value.items, ...sent.value.items]) byKey.set(nid(item.page.getKey()), toPost(item.page, item.data))
-  return { status: "ready", items: [...byKey.values()], refreshing: drafts.value.isLoading || sent.value.isLoading, truncated: drafts.value.hasMore || sent.value.hasMore }
+  for (const item of [...drafts.items, ...sent.items]) byKey.set(nid(item.page.target.pageId), toPost(item.page, item.data))
+  return { status: "ready", items: [...byKey.values()], refreshing, truncated: drafts.hasMore || sent.hasMore }
 }
 
 export function useSignals(): Loaded<Signal> {
@@ -242,8 +250,8 @@ export function useSignals(): Loaded<Signal> {
     { limit: 400 },
   )
   if (q.status === "error") return { status: "error", message: q.error.message }
-  if (q.status === "loading") return { status: "loading" }
-  return { status: "ready", items: q.value.items.map((i) => toSignal(i.page, i.data)) }
+  if (q.status === "loading" && !q.items.length) return { status: "loading" }
+  return { status: "ready", items: q.items.map((i) => toSignal(i.page, i.data)) }
 }
 
 /** Every Cuts row: the Cuts tab lists Ready to Post, but staleness compares rows of any status. */
@@ -251,14 +259,14 @@ export function useCuts(): Loaded<Cut> & { truncated?: boolean } {
   // Unsorted (Cuts has no created-time property to sort by): past the limit the list is partial, so say so.
   const q = useQuerySubscription(NotionDataSource.fromKey("cuts").createQuery({}), { limit: 999 })
   if (q.status === "error") return { status: "error", message: q.error.message }
-  if (q.status === "loading") return { status: "loading" }
-  return { status: "ready", items: q.value.items.map((i) => toCut(i.page, i.data)), truncated: q.value.hasMore }
+  if (q.status === "loading" && !q.items.length) return { status: "loading" }
+  return { status: "ready", items: q.items.map((i) => toCut(i.page, i.data)), truncated: q.hasMore }
 }
 
 /* ---------------- writes ---------------- */
 
 /** Notion takes ≤ 2,000 characters per rich-text run; posts go up to 3,000 (lib/rich-text.ts). */
-const rich = (s: string) => ({ type: "rich_text" as const, rich_text: richText(s) })
+const rich = (s: string) => ({ type: "rich_text" as const, richText: richText(s) })
 const titleOf = (s: string) => {
   const first = s.split("\n").find((l) => l.trim()) ?? ""
   return first.length > 100 ? `${first.slice(0, 99)}…` : first
@@ -268,7 +276,7 @@ const fail = (r: { status: string; error?: { message: string } }) => {
 }
 
 /** A new personal draft; with `socialCutId` its Social Cut relation is set (the cut's video is the post's media). */
-export async function createPost(opts: { text?: string; signalId?: string; socialCutId?: string }): Promise<NotionPage> {
+export async function createPost(opts: { text?: string; signalId?: string; socialCutId?: string }): Promise<RowPage> {
   const t = opts.text ?? ""
   const r = await createPage({
     parent: { type: "data_source_key", dataSourceKey: "posts" },
@@ -286,11 +294,17 @@ export async function createPost(opts: { text?: string; signalId?: string; socia
   return r.page
 }
 
-/** Returns the saved post from Notion's snapshot of the write. */
-export async function saveText(ref: NotionPage, value: string): Promise<Post> {
+async function readPost(ref: RowPage): Promise<Post | null> {
+  const read = await ref.get()
+  if (read.status === "error") return null
+  return toPost(ref, read.data)
+}
+
+/** Re-read the saved post so the editor can reconcile its local state. */
+export async function saveText(ref: RowPage, value: string): Promise<Post | null> {
   const r = await ref.updateByKey({ properties: { content: rich(value), title: { type: "title", title: [{ type: "text", text: { content: titleOf(value) || "New post" } }] } } })
   if (r.status === "error") throw new Error(r.error.message)
-  return toPost(ref, r.page)
+  return readPost(ref)
 }
 
 export type When = { kind: "queue" } | { kind: "exact"; at: string } | { kind: "now" }
@@ -303,7 +317,7 @@ export const postingNow = (p: Post) => p.scheduleMode === NOW && p.status === "s
 
 /** `value` is the copy as confirmed on screen: written in the same update as the request, so the publisher can't read older text. */
 /** `at` is when the button was pressed (a post-now's consent counts from it). */
-export async function requestSend(ref: NotionPage, when: When, value?: string, at: string = new Date().toISOString()): Promise<void> {
+export async function requestSend(ref: RowPage, when: When, value?: string, at: string = new Date().toISOString()): Promise<void> {
   fail(
     await ref.updateByKey({
       properties: {
@@ -319,7 +333,7 @@ export async function requestSend(ref: NotionPage, when: When, value?: string, a
 }
 
 /** Returns the request's id, so the caller can tell its own request on the row from a later one. */
-export async function requestAction(ref: NotionPage, action: Exclude<RequestAction, "send">, when?: When): Promise<string> {
+export async function requestAction(ref: RowPage, action: Exclude<RequestAction, "send">, when?: When): Promise<string> {
   const token = newRequest(action, new Date().toISOString())
   fail(
     await ref.updateByKey({
@@ -341,7 +355,7 @@ export async function requestAction(ref: NotionPage, action: Exclude<RequestActi
  * A queued post's new text, with an `edit` request: Content, title and request in one
  * write, so Notion holds the edit only together with the request to send it to the queue.
  */
-export async function requestEdit(ref: NotionPage, value: string): Promise<string> {
+export async function requestEdit(ref: RowPage, value: string): Promise<string> {
   const token = newRequest("edit", new Date().toISOString())
   fail(
     await ref.updateByKey({
@@ -356,25 +370,25 @@ export async function requestEdit(ref: NotionPage, value: string): Promise<strin
 }
 
 /** Delete = archive the post's row (needs the `page.archive` grant). Only for rows that are out of the queue. */
-export async function archivePost(ref: NotionPage): Promise<void> {
+export async function archivePost(ref: RowPage): Promise<void> {
   fail(await ref.archive())
 }
 
-/** Undo a delete; returns the restored post from Notion's snapshot (the live query needn't redeliver it). */
-export async function unarchivePost(ref: NotionPage): Promise<Post> {
+/** Undo a delete; returns the restored post from a fresh read (the live query needn't redeliver it). */
+export async function unarchivePost(ref: RowPage): Promise<Post | null> {
   const r = await ref.unarchive()
   if (r.status === "error") throw new Error(r.error.message)
-  return toPost(ref, r.page)
+  return readPost(ref)
 }
 
-export async function createSignal(title: string): Promise<NotionPage> {
+export async function createSignal(title: string): Promise<RowPage> {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date())
   const r = await createPage({
     parent: { type: "data_source_key", dataSourceKey: "signals" },
     properties: {
       title: { type: "title", title: [{ type: "text", text: { content: title } }] },
       status: { type: "status", status: { name: "Unprocessed" } },
-      capturedBy: { type: "multi_select", multi_select: [{ name: AUTHOR.first }] },
+      capturedBy: { type: "multi_select", multiSelect: [{ name: AUTHOR.first }] },
       sourceType: { type: "select", select: { name: "Manual" } },
       capturedDate: { type: "date", date: { start: today } },
     },
@@ -383,7 +397,7 @@ export async function createSignal(title: string): Promise<NotionPage> {
   return r.page
 }
 
-export async function setSignalStatus(ref: NotionPage, status: string): Promise<void> {
+export async function setSignalStatus(ref: RowPage, status: string): Promise<void> {
   fail(await ref.updateByKey({ properties: { status: { type: "status", status: { name: status } } } }))
 }
 
@@ -392,8 +406,8 @@ export async function setSignalStatus(ref: NotionPage, status: string): Promise<
 /** The mention registry (Mentions), live; empty while loading or when it can't be read. */
 export function useMentions(): MentionEntity[] {
   const q = useQuerySubscription(NotionDataSource.fromKey("mentions").createQuery({}), { limit: 500 })
-  if (q.status !== "success") return []
-  return q.value.items.flatMap((i) => {
+  if (q.status === "error") return []
+  return q.items.flatMap((i) => {
     const g = (k: string) => i.data.getPropertyByKey(k)
     const e = entityFrom({ name: text(g("name")), kind: option(g("kind")), urn: text(g("urn")), url: url(g("url")) })
     return e ? [e] : []

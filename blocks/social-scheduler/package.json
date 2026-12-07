@@ -17,10 +17,10 @@
     "node": ">=22.18"
   },
   "dependencies": {
-    "@notionhq/workers": "0.9.10"
+    "@notionhq/workers": "0.9.13"
   },
   "devDependencies": {
-    "@notionhq/custom-blocks": "0.7.0",
+    "@notionhq/custom-blocks": "0.10.0",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

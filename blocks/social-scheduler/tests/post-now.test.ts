@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 
 // The host SDK only runs inside Notion (it pulls CSS and a host bridge): stand-ins for what Write reaches.
-vi.mock("@notionhq/custom-blocks/react", () => ({ useQuerySubscription: () => ({ status: "loading" }), useTheme: () => "light" }))
+vi.mock("@notionhq/custom-blocks/react", () => ({ useQuerySubscription: () => ({ status: "loading", items: [], hasMore: false }), useTheme: () => "light" }))
 vi.mock("@notionhq/custom-blocks/data-sources", () => ({ NotionDataSource: { fromKey: () => ({ createQuery: () => ({}) }) } }))
 vi.mock("@notionhq/custom-blocks/pages", () => ({ createPage: async () => ({}) }))
 vi.mock("@notionhq/custom-blocks/navigation", () => ({ openPage: async () => {}, openExternalUrl: async () => {} }))

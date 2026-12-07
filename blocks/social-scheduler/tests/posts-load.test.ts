@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest"
 
 // The host SDK only runs inside Notion: stand-ins for what data.ts imports.
-vi.mock("@notionhq/custom-blocks/react", () => ({ useQuerySubscription: () => ({ status: "loading" }) }))
+vi.mock("@notionhq/custom-blocks/react", () => ({ useQuerySubscription: () => ({ status: "loading", items: [], hasMore: false }) }))
 vi.mock("@notionhq/custom-blocks/data-sources", () => ({ NotionDataSource: { fromKey: () => ({ createQuery: () => ({}) }) } }))
 vi.mock("@notionhq/custom-blocks/pages", () => ({ createPage: async () => ({}) }))
 import { holdLastGood, type PostsLoad } from "../blocks/scheduler/src/data.ts"

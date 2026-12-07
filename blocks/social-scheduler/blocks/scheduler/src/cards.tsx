@@ -73,6 +73,7 @@ export function SigLine({ signal }: { signal: Signal | null }) {
 
 /** One media preview. Keyed by file name by the caller: signed URLs change on every snapshot. */
 export function MediaArt({ m, onRatio }: { m: MediaItem; onRatio?: (r: number) => void }) {
+  if (m.kind === "unavailable") return <div className="doc-art"><Icon name="file" />{m.name} · Preview unavailable</div>
   if (m.kind === "video")
     return <video className="media-vid" src={m.url} muted playsInline preload="metadata" onLoadedMetadata={(e) => onRatio?.(e.currentTarget.videoWidth / e.currentTarget.videoHeight || 16 / 9)} />
   if (m.kind === "document") return <div className="doc-art"><Icon name="file" />{m.name}</div>
@@ -86,7 +87,7 @@ export function FeedCard({ p, now, signal, onOpen, failBox }: { p: Post; now: Da
   const [ratio, setRatio] = useState<number | null>(null)
   return (
     <article className={`fc ${p.status} ${onOpen ? "clickable" : ""}`} onClick={onOpen}>
-      <Stamp p={p} actions={<OpenRow rowKey={p.key} />} />
+      <Stamp p={p} actions={<OpenRow page={p.ref} />} />
       <SigLine signal={signal ?? null} />
       <CardHeader time={<TimeLine p={p} now={now} />} />
       <div className={`fc-text ${long && !expanded ? "clamp" : ""}`}>{sentText(p.text)}</div>

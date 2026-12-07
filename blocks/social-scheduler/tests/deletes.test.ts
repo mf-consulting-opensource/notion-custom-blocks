@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { Post } from "../blocks/scheduler/src/data.ts"
-import { hide, NO_DELETES, restore, saved, settle, visible, type Deletes, type Snapshot } from "../blocks/scheduler/src/deletes.ts"
+import { hide, NO_DELETES, restore, saved, savedText, settle, visible, type Deletes, type Snapshot } from "../blocks/scheduler/src/deletes.ts"
 
 const T0 = "2026-11-26T10:00:00.000Z" // the rows' last edit before the delete
 const T1 = "2026-11-26T10:01:00.000Z"
@@ -107,6 +107,12 @@ describe("Undo (restore)", () => {
     d = saved(d, post("b", { text: "typed after Undo", lastEdited: T0 })) // a coarse tick equal to the deleted row's
     expect(textOf(deliver(d, [a, b, c]).shown, "b")).toBe("typed after Undo")
     expect(textOf(deliver(d, [a, c]).shown, "b")).toBe("typed after Undo")
+  })
+
+  it("keeps the acknowledged text if the read after saving a restored draft fails", () => {
+    const d = restore(hide(NO_DELETES, b), back)
+    const changed = savedText(d, b.key, "saved while the read was unavailable", null)
+    expect(textOf(deliver(changed, [a, c]).shown, "b")).toBe("saved while the read was unavailable")
   })
 
   it("can be deleted again", () => {
