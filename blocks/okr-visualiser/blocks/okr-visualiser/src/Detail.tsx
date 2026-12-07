@@ -1,6 +1,5 @@
-import { openPage } from "@notionhq/custom-blocks/navigation"
 import { useEffect, useRef, useState } from "react"
-import { alreadyWritten, saveCheckin, saveKeyResult, useHistory, type Draft, type KeyResult } from "./data"
+import { alreadyWritten, openRow, saveCheckin, saveKeyResult, useHistory, type Draft, type KeyResult } from "./data"
 import { num, pct, points, whole } from "./format"
 import { History } from "./History"
 import { zonedNow, parseNumber, progressOf, stepFor, type Share } from "./rollup"
@@ -28,6 +27,7 @@ export function Detail({ kr, edit, setEdit, share, objectiveProgress, sum, onLoc
   const history = useHistory(kr)
   const [note, setNote] = useState("")
   const [phase, setPhase] = useState<Phase>({ at: "idle" })
+  const [openError, setOpenError] = useState<string | null>(null)
 
   const actual = edit.actual === null ? kr.actual : parseNumber(edit.actual)
   const target = edit.target === null ? kr.target : parseNumber(edit.target)
@@ -109,12 +109,13 @@ export function Detail({ kr, edit, setEdit, share, objectiveProgress, sum, onLoc
           <div className="actions">
             <button type="button" className="primary" disabled={busy || invalid || actual === null || target === null || phase.at === "failed"} onClick={submit}>{busy ? "Saving…" : "Save check-in"}</button>
             {changed && !busy && phase.at !== "failed" && <button type="button" className="plain" onClick={() => change({ actual: null, target: null })}>Discard</button>}
-            <button type="button" className="plain end" onClick={() => void openPage(kr.page, { mode: "side_peek" })}>Open row in Notion</button>
+            <button type="button" className="plain end" onClick={() => void openRow(kr.page).then(setOpenError)}>Open row in Notion</button>
           </div>
         </form>
 
         <div className="status" aria-live="polite">
           {invalid && <p className="problem">Enter a plain number, such as 4,700 or 4.2.</p>}
+          {openError && <p className="problem" role="alert">Notion did not open the row. {openError}</p>}
           {phase.at === "saved" && !changed && kr.actual === phase.to && <p className="saved">Saved to Notion: {num(phase.from)} → {num(phase.to)}, with a new check-in.</p>}
           {phase.at === "failed" && (
             <p className="problem" role="alert">

@@ -1,6 +1,7 @@
 import { NotionDataSource, type DataSourceQueryItem } from "@notionhq/custom-blocks/data-sources"
 import type { NotionRichTextItem } from "@notionhq/custom-blocks"
-import { createPage, type NotionPage } from "@notionhq/custom-blocks/pages"
+import { openPage } from "@notionhq/custom-blocks/navigation"
+import { createPage, NotionPage } from "@notionhq/custom-blocks/pages"
 import { useQuerySubscription } from "@notionhq/custom-blocks/react"
 import { TIME_ZONE, zonedNow, progressOf, type Direction, type KrNumbers } from "./rollup"
 
@@ -133,3 +134,13 @@ export async function saveCheckin(kr: KeyResult, draft: Draft): Promise<Outcome>
 /** A create that timed out may still have landed: look before writing a second one. */
 export const alreadyWritten = (items: Checkin[], draft: Draft) =>
   items.some(c => c.stamp.slice(0, 16) === draft.stamp.slice(0, 16) && c.value === draft.actual && c.target === draft.target)
+
+/**
+ * Opens a row in a side peek. Older hosts (protocol 12/13) cannot open a source-scoped reference, so open it by id.
+ * Resolves to an error message, or null when Notion accepted the request.
+ */
+export async function openRow(page: NotionPage): Promise<string | null> {
+  if (page.target.type !== "page_id" && page.target.type !== "data_source_descendant") return "This row has no page id."
+  const r = await openPage(NotionPage.fromId(page.target.pageId), { mode: "side_peek" })
+  return r.status === "error" ? r.error.message : null
+}
