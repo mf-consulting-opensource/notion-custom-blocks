@@ -288,7 +288,7 @@ function MediaSlot({ post, editable, onMedia }: WriteProps & { editable: boolean
     <>
       <div className="fc-media mbox" style={{ aspectRatio: String(nr) }}>
         <MediaArt key={m.name} m={m} onRatio={(r) => setNatural((s) => ({ ...s, [m.name]: r }))} />
-        {editable && m.kind !== "document" && (
+        {editable && (m.kind === "image" || m.kind === "video") && (
           <>
             <div className={`frame ${full ? "full" : ""}`} style={{ width: `${w}%`, height: `${h}%` }} />
             <div className="ratios" title="Feed preview only: the original is kept image">
@@ -299,7 +299,7 @@ function MediaSlot({ post, editable, onMedia }: WriteProps & { editable: boolean
           </>
         )}
       </div>
-      {editable && m.kind !== "document" && (
+      {editable && (m.kind === "image" || m.kind === "video") && (
         <div className="mguide" style={{ borderTop: "1px solid var(--line)" }}>
           <Icon name="img" />
           <span>Feed preview · {guide[c]}{full ? "" : " · edges outside the frame would be cut"} · the original is kept</span>
@@ -403,7 +403,7 @@ function Dock(props: WriteProps) {
         <div className="rc-acts">
           {fresh && <button className="btn primary sm" onClick={props.onNew}>Write the next one <kbd>N</kbd></button>}
           <button className="btn sm" onClick={props.onWeek}>See the week <kbd>3</kbd></button>
-          <OpenRow rowKey={post.key} label />
+          <OpenRow page={post.ref} label />
           <button className="btn sm" onClick={props.onPick}>Change time</button>
           <span className="sp" />
           {fresh?.undo ? <button className="btn sm" onClick={props.onUndo}>Undo <kbd>⌘Z</kbd></button> : <button className="btn sm danger" onClick={props.onUnschedule}>Back to draft</button>}

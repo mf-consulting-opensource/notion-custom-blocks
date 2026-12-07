@@ -164,7 +164,7 @@ Other settings, each in one place:
 
 - A Notion workspace on a plan that can run Workers (Business or Enterprise). Custom blocks are in public beta.
 - Permission to deploy Workers in that workspace, and edit access to the page or databases you will use.
-- Node.js 22.18 or later (the scripts import the TypeScript manifest and seed directly).
+- Node.js 24 for local development and Vitest (the scripts import the TypeScript manifest and seed directly).
 - The `ntn` CLI, logged in to that workspace: `ntn login`, then `ntn whoami` to check.
 
 ### Steps (all from this folder)
@@ -273,8 +273,7 @@ contract the block expects, so you can build your own publisher (with Buffer, an
   lists are incomplete; the Cuts tab says so.
 - A failed refresh keeps the last good list instead of emptying the screen: Notion can fail a whole query when one
   row's file can't be loaded. A reload fixes it.
-- `openPage` needs page ids with dashes; the block's keys have none, so `pageId.ts` adds them back before opening a
-  row.
+- Row navigation passes a dashed ID through `NotionPage.fromId` to `openPage`, including on older hosts.
 - The live query can keep delivering a row for a while after it was archived; the block remembers its own deletes
   (`deletes.ts`) so a deleted post doesn't come back on screen.
 - Week: drag at most 10 posts before you apply the moves. A post due within 10 minutes can't be moved.

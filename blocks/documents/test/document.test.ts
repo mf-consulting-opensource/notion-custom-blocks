@@ -7,6 +7,22 @@ import { layout, PAGE, textWidth, wrap, type Op } from "../src/shared/layout.ts"
 import { buildModel, fillVariables, fingerprint, formatDate, invoiceTotals, type ContractModel, type InvoiceModel } from "../src/shared/model.ts"
 import { renderPdf } from "../src/shared/pdf.ts"
 
+import { plainRow, toValue } from "../src/shared/schema.ts"
+import { properties } from "../scripts/lib/notion.ts"
+
+test("the block and the exporter use their respective rich text formats", () => {
+  const runs = [{ text: { content: "Harbour Lane" } }]
+  assert.deepEqual(toValue("documents", "client", "Harbour Lane"), { type: "rich_text", richText: runs })
+  assert.deepEqual(properties("documents", { client: "Harbour Lane" }), { Client: { type: "rich_text", rich_text: runs } })
+  for (const cell of [
+    { type: "rich_text", richText: [{ plainText: "Harbour Lane" }] },
+    { type: "rich_text", rich_text: [{ plain_text: "Harbour Lane" }] },
+  ]) {
+    assert.equal(plainRow("documents", "id", k => k === "client" ? cell : null).client, "Harbour Lane")
+  }
+  assert.equal(plainRow("documents", "id", () => ({ type: "rich_text", richText: null, restricted: true })).client, "")
+})
+
 const [a, b, c] = seedRows().map((s) => buildModel(s.doc, s.lines, s.clauses)) as [InvoiceModel, InvoiceModel, ContractModel]
 const texts = (pages: { ops: Op[] }[]) => pages.flatMap((p) => p.ops).flatMap((o) => (o.t === "text" ? [o] : []))
 const fonts = Object.fromEntries(Object.entries({ display: "Display", sans: "Sans", bold: "SansBold", serif: "Serif" })
