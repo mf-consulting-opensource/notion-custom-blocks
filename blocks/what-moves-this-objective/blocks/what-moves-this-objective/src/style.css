@@ -88,3 +88,4 @@ input[aria-invalid="true"] { border-color: var(--problem); }
   .name { display: block; margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.frame[inert] { opacity: 0.6; }

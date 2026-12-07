@@ -1,6 +1,5 @@
-import { openPage } from "@notionhq/custom-blocks/navigation"
 import { useLayoutEffect, useRef, useState } from "react"
-import type { History as HistoryData, KeyResult } from "./data"
+import { openRow, type History as HistoryData, type KeyResult } from "./data"
 import { num, plural, shortDay, signed, withUnit } from "./format"
 
 const H = 210
@@ -12,6 +11,7 @@ export function History({ kr, history }: { kr: KeyResult; history: HistoryData }
   const [width, setWidth] = useState(0)
   const [hover, setHover] = useState<string | null>(null)
   const [all, setAll] = useState(false)
+  const [openError, setOpenError] = useState<string | null>(null)
   useLayoutEffect(() => {
     if (!box.current) return
     const el = box.current
@@ -71,7 +71,7 @@ export function History({ kr, history }: { kr: KeyResult; history: HistoryData }
           return (
             <li key={c.id}>
               <button className={c.id === hover ? "on" : ""} onMouseEnter={() => setHover(c.id)} onMouseLeave={() => setHover(null)}
-                onClick={() => void openPage(c.id, { mode: "side_peek" })} title="Open this check-in in Notion">
+                onClick={() => void openRow(c.page).then(setOpenError)} title="Open this check-in in Notion">
                 <span className="when">{shortDay(c.date)}</span>
                 <span className="value">{num(c.value)}</span>
                 <span className="delta">{before ? (c.value === before.value ? "same" : signed(Number((c.value! - before.value!).toFixed(3)))) : "first"}</span>
@@ -82,6 +82,7 @@ export function History({ kr, history }: { kr: KeyResult; history: HistoryData }
         })}
       </ol>
       {latest.length > FIRST && <button className="plain" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${latest.length} check-ins`}</button>}
+      {openError && <p className="problem" role="alert">Notion did not open the check-in. {openError}</p>}
       {history.status === "ready" && !history.complete && <p className="problem">Only the first 999 check-ins were read.</p>}
     </section>
   )
