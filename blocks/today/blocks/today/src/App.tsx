@@ -1,3 +1,4 @@
+import { NotionDataSource } from "@notionhq/custom-blocks/data-sources"
 import { openPage } from "@notionhq/custom-blocks/navigation"
 import { useTheme } from "@notionhq/custom-blocks/react"
 import { useEffect, useRef, useState } from "react"
@@ -239,7 +240,7 @@ function Focus({ task, now, busy, receipt, next, ...on }: FocusProps) {
                 </dl>
               </div>
               <div className="actions">
-                <button type="button" className="btn primary" disabled={!row} onClick={() => void openPage(task.key, { mode: "side_peek" })}>Open the row</button>
+                <button type="button" className="btn primary" disabled={!row} onClick={() => void openPage(NotionDataSource.fromKey("tasks").page(task.key), { mode: "side_peek" })}>Open the row</button>
                 {next ? <button type="button" className="btn" onClick={on.onNext}>Next task</button> : <button type="button" className="btn" onClick={on.onBack}>Back to Today</button>}
               </div>
               <button type="button" className="quiet" disabled={busy} onClick={on.onReopen}>Not done after all</button>
