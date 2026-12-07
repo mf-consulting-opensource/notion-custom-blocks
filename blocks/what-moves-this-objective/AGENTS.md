@@ -247,6 +247,13 @@ check that it builds and loads, and try the module itself in Notion. The logic i
 
 ## Known limits and gotchas
 
+- **In a page layout Notion doesn't ask for the page read yet (custom blocks beta, December 2026).** The module reads
+  the page it sits on (`page.read` on `containing_page`), and Notion approves that per page: on a page, the review
+  card asks "Read and edit <this page>" once and the module works. In a database page layout, which is one shared
+  instance for every row, Notion never asks, so the read fails with `grant_required` and the module says so. A
+  `data_source:objectives` grant does not cover it. Until Notion asks in layouts, add the block to the objective page
+  itself (type `/what-moves-this-objective` in the page, or put it in the database's page template so new objectives
+  get it) and approve it once per objective.
 - **It only works in the Objectives page layout.** On any other page it says the page is not in the Objectives
   database. It finds its objective by the page it is on, not by a setting. Since custom blocks 0.10 the containing
   page reference carries no id, so the module reads that page once and takes the id from the end of its URL

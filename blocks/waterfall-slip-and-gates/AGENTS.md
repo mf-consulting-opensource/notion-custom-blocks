@@ -180,6 +180,13 @@ options: `?block=gates|slip`, `?ref=3.4` (which task page the module is on), `?t
 
 ## Known limits and gotchas
 
+- **In a page layout Notion doesn't ask for the page read yet (custom blocks beta, December 2026).** If this slips
+  reads the task page it sits on (`page.read` on `containing_page`), and Notion approves that per page: on a page,
+  the review card asks "Read and edit <this page>" once and it works. In the Tasks page layout, one shared instance
+  for every row, Notion never asks, so the read fails with `grant_required` and the module says so. The
+  `data_source:tasks` grant does not cover it. Until Notion asks in layouts, add the block to the task page itself
+  (type `/waterfall-slip` in the page, or put it in the database's page template) and approve it once per task.
+  Gates and Waterfall are not affected.
 - **One layout instance serves every row.** The module follows the task page that is open, including in a
   side peek (down to about 400 px wide). A page that isn't in Tasks says so.
 - **Apply writes the log first, then the rows,** the same way as the Waterfall page block. Either block can

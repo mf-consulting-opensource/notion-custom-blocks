@@ -24,5 +24,12 @@ NOTION_PARENT_PAGE_ID=<page id> npm run setup -- --seed   # new databases with s
 OBJECTIVES_DATA_SOURCE_ID=<id> KEY_RESULTS_DATA_SOURCE_ID=<id> CHECKINS_DATA_SOURCE_ID=<id> npm run setup
 ```
 
-Then open an objective, customize its page layout and add the **What moves this objective** module. Other commands:
+Then open an objective, customize its page layout and add the **What moves this objective** module.
+
+**Known issue (custom blocks beta, December 2026):** in a database page layout Notion never asks viewers to approve
+the module's read of its own page, so it shows "Notion has not approved reading this page". Until that changes, add the
+block to each objective page instead (`/what-moves-this-objective`, or the database's page template) and approve it
+once per page. Details in `AGENTS.md`.
+
+ Other commands:
 `npm test`, `npm run check`, `npm run verify` (compares Notion's formulas with the module's figures).

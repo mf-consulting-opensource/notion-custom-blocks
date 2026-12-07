@@ -20,6 +20,19 @@ export function App() {
 }
 
 /**
+ * In a database page layout Notion does not yet ask the viewer to approve reading the containing page (custom blocks
+ * beta, December 2026), so the read fails with grant_required. On the objective's own page Notion asks once and it works.
+ */
+function NotApproved() {
+  return (
+    <p className="problem" role="alert">
+      Notion has not approved reading this page. In a database page layout Notion does not ask for that approval yet, so
+      add the block to the objective page itself instead: type /what-moves-this-objective in the page.
+    </p>
+  )
+}
+
+/**
  * Reads the containing page to learn its id; the rows themselves come from the bound data sources.
  * Notion sends a new location on navigation and also when the display mode changes (peek to full page). While the
  * page is read again, keep the last objective on screen but locked, so a half-typed check-in is not lost; it unlocks
@@ -30,6 +43,7 @@ function ContainingObjective({ page }: { page: NotionPage }) {
   const [last, setLast] = useState<string | null>(null)
   const confirmed = here.status === "success" ? pageIdOf(here) : undefined
   if (confirmed !== undefined && confirmed !== last) setLast(confirmed)
+  if (here.status === "error" && here.error.code === "grant_required") return <NotApproved />
   if (here.status === "error") return <p className="problem" role="alert">This page could not be read from Notion. {here.error.message}</p>
   const pageKey = here.status === "success" ? confirmed : last
   if (here.status === "loading" && !pageKey) return <p className="quiet">Reading this objective…</p>
