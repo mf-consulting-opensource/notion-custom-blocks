@@ -73,6 +73,10 @@ export function useTasks(today: string) {
       return { ok: false, message: explain(result.error.code) }
     }
     setPending((cur) => (cur[task.key] === mine ? { ...cur, [task.key]: { ...mine, savedAt: Date.now() } } : cur))
+    if (patch.status === "Done") {
+      const row = await page.get()
+      if (row.status === "success") return { ok: true, task: fromPage(task.key, row.data) }
+    }
     return { ok: true, task: mine.task }
   }, [])
 
@@ -96,7 +100,7 @@ export function useTasks(today: string) {
     tasks,
     save,
     add,
-    loading: !rows.size && (open.status === "loading" || done.status === "loading"),
+    loading: [open, done].some((q) => q.status === "loading" && q.items.length === 0),
     failure: failure && explain(failure.code),
     truncated: [open, done].some((q) => q.hasMore) ? LIMIT : null,
   }

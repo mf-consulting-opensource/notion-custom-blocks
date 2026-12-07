@@ -1,4 +1,4 @@
-import { NotionDataSource } from "@notionhq/custom-blocks/data-sources"
+import { NotionPage } from "@notionhq/custom-blocks/pages"
 import { openPage } from "@notionhq/custom-blocks/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { addDays, localDay, dayMonth, weekday } from "./dates.ts"
@@ -135,12 +135,18 @@ export function App() {
 
   // ---- what you can do ----
 
+  async function openRow(id: string) {
+    setProblem(null)
+    const result = await openPage(NotionPage.fromId(id), { mode: "side_peek" })
+    if (result.status === "error") setProblem({ message: result.error.message, retry: () => void openRow(id) })
+  }
+
   async function attempt<T extends { ok: boolean }>(work: () => Promise<T | { ok: false; message: string }>): Promise<void> {
     setBusy(true)
     setProblem(null)
     const result = await work()
     setBusy(false)
-    if (!result.ok) setProblem({ message: (result as { message: string }).message, retry: () => void attempt(work) })
+    if (!result.ok) setProblem({ message: `Not saved. ${(result as { message: string }).message}`, retry: () => void attempt(work) })
   }
 
   const begin = (t: Task, change: (at: number) => ReturnType<typeof changes.start>) =>
@@ -247,7 +253,7 @@ export function App() {
             <p className="what">{planted.name}</p>
             <div className="do">
               <button type="button" className="main" onClick={() => setPlanted(null)}>Back to today</button>
-              <button type="button" onClick={() => { const p = grove.trees.find((t) => t.key === planted.key)?.page; if (p) void openPage(NotionDataSource.fromKey("grove").page(p), { mode: "side_peek" }) }}>Open its row</button>
+              <button type="button" onClick={() => { const p = grove.trees.find((t) => t.key === planted.key)?.page; if (p) void openRow(p) }}>Open its row</button>
             </div>
           </div>
         </Words>
@@ -294,7 +300,7 @@ export function App() {
               sound.current!.drops()
               void attempt(() => grove.water(tree, today))
             }}>{tree.wateredOn === today ? "Watered today" : "Water"}</button>
-            <button type="button" disabled={!tree.page} onClick={() => tree.page && void openPage(NotionDataSource.fromKey("grove").page(tree.page), { mode: "side_peek" })}>Open row</button>
+            <button type="button" disabled={!tree.page} onClick={() => tree.page && void openRow(tree.page)}>Open row</button>
           </div>
         </div>
       )}
@@ -322,7 +328,7 @@ export function App() {
       )}
 
       {problem && (
-        <div className="problem" role="alert"><span>Not saved. {problem.message}</span><button type="button" onClick={problem.retry}>Try again</button></div>
+        <div className="problem" role="alert"><span>{problem.message}</span><button type="button" onClick={problem.retry}>Try again</button></div>
       )}
       <Frames engine={engine} />
       {grove.truncated && <p className="sr">Showing the latest 999 trees.</p>}

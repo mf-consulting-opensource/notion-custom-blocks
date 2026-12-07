@@ -94,5 +94,5 @@ export function useTrees() {
     return { ok: false, message: explain(r.error.code) }
   }, [])
 
-  return { trees, plant, water: give, loading: !rows.length && live.status === "loading", failure: live.status === "error" ? explain(live.error.code) : null, truncated: live.hasMore }
+  return { trees, plant, water: give, loading: live.status === "loading" && live.items.length === 0, failure: live.status === "error" ? explain(live.error.code) : null, truncated: live.hasMore }
 }

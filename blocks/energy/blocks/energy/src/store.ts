@@ -80,7 +80,7 @@ export function useTasks(today: string) {
   return {
     tasks,
     setEnergy,
-    loading: !rows.size && (open.status === "loading" || done.status === "loading"),
+    loading: [open, done].some((q) => q.status === "loading" && q.items.length === 0),
     failure: failure && explain(failure.code),
     truncated: [open, done].some((q) => q.hasMore) ? LIMIT : null,
   }
