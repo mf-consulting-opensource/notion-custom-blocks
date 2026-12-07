@@ -101,7 +101,7 @@ and read `data_sources[0].id`.
 ### Local preview
 
 `npm run dev` starts Notion's dev shell with the invented rows in `data/scores.json`. Open the printed
-shell URL. Saves go to a local copy (`data/worker_scores.json`, git-ignored), not to Notion.
+shell URL. The dev shell keeps score changes in memory until you reload the preview.
 
 ### Commands
 
