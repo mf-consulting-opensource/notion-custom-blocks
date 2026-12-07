@@ -120,7 +120,7 @@ is missing. What each column means for you:
      `canCreateWorker` true.
    - Node.js 22.18 or newer (the SDK recommends 24). The scripts run TypeScript directly with `node`.
    - The `ntn` CLI, logged in to the workspace you want (`ntn login`).
-2. **Install and check.** In this folder:
+2. **Install and check.** This block pins Custom Blocks 0.10.0, Workers 0.9.13 and the local dev shell 0.6.3. In this folder:
    ```sh
    npm ci
    npm test          # the date engine: holidays, slack, slips, partial writes, undo
