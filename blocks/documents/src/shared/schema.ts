@@ -1,3 +1,5 @@
+import type { NotionPagePropertyWrite } from "@notionhq/custom-blocks/pages"
+
 // The three databases: one declaration for the block manifest, the setup script and the exporter.
 // To reuse your own databases, change the property names here (the keys on the left stay as they are).
 
@@ -70,9 +72,11 @@ export const PDF_STATUSES = ["Not exported", "Requested", "Building", "Ready", "
 export type PdfStatus = (typeof PDF_STATUSES)[number]
 
 /** Property value as both the public API and the block SDK return it. */
+type TextRun = { plainText?: string; plain_text?: string }
 type Value = {
+  restricted?: boolean
   type?: string
-  title?: { plain_text?: string }[]; rich_text?: { plain_text?: string }[]
+  title?: TextRun[] | null; richText?: TextRun[] | null; rich_text?: TextRun[]
   number?: number | null; checkbox?: boolean; select?: { name?: string } | null
   date?: { start?: string | null } | null; relation?: { id: string }[]
 } | null | undefined
@@ -81,9 +85,10 @@ export type Plain = string | number | boolean | null
 
 /** Takes the envelope off a property value. Dates come back as YYYY-MM-DD, relations as their first page ID. */
 export function plain(v: Value): Plain {
+  if (v?.restricted) return null
   switch (v?.type) {
-    case "title": return (v.title ?? []).map((t) => t.plain_text ?? "").join("")
-    case "rich_text": return (v.rich_text ?? []).map((t) => t.plain_text ?? "").join("")
+    case "title": return (v.title ?? []).map((t) => t.plainText ?? t.plain_text ?? "").join("")
+    case "rich_text": return (v.richText ?? v.rich_text ?? []).map((t) => t.plainText ?? t.plain_text ?? "").join("")
     case "number": return v.number ?? null
     case "checkbox": return v.checkbox ?? false
     case "select": return v.select?.name ?? ""
@@ -106,16 +111,19 @@ export function plainRow(source: SourceKey, id: string, get: (key: string, name:
 }
 
 /** The reverse of plain(). Long text is split at 2,000 characters for the public API. */
-export function toValue(source: SourceKey, key: string, value: Plain): Record<string, unknown> {
+export function toValue(source: SourceKey, key: string, value: Plain): NotionPagePropertyWrite {
   const type = (SOURCES[source].properties as Record<string, { type: string }>)[key]!.type
   switch (type) {
     case "title":
     case "rich_text": {
       const text = String(value ?? "")
       const parts = text.match(/[\s\S]{1,2000}/g) ?? []
-      return { type, [type]: parts.map((content) => ({ text: { content } })) }
+      const runs = parts.map((content) => ({ text: { content } }))
+      return type === "title" ? { type, title: runs } : { type, richText: runs }
     }
-    case "number": return { type, number: value }
+    case "number":
+      if (value !== null && typeof value !== "number") throw new Error(`Expected a number for ${key}`)
+      return { type, number: value }
     case "checkbox": return { type, checkbox: Boolean(value) }
     case "select": return { type, select: value ? { name: String(value) } : null }
     case "date": return { type, date: value ? { start: String(value) } : null }

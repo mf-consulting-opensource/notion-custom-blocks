@@ -50,7 +50,11 @@ export const toPlain = (source: SourceKey, page: ApiPage) => plainRow(source, pa
 
 export function properties(source: SourceKey, values: Record<string, Plain>): Record<string, unknown> {
   const names = SOURCES[source].properties as Record<string, { name: string }>
-  return Object.fromEntries(Object.entries(values).map(([k, v]) => [names[k]!.name, toValue(source, k, v)]))
+  return Object.fromEntries(Object.entries(values).map(([k, v]) => {
+    const property = toValue(source, k, v)
+    const rest = property.type === "rich_text" ? { type: property.type, rich_text: property.richText } : property
+    return [names[k]!.name, rest]
+  }))
 }
 
 /** Runs jobs a few at a time: enough to be quick, gentle on the rate limit. */
