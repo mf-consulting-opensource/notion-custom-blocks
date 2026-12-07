@@ -13,6 +13,7 @@ worker.customBlock("documents", {
   icon: { type: "emoji", emoji: "📄" },
   slashCommand: "documents",
   version: 1,
+  pages: {},
   dataSources: SOURCES,
   grants: [
     { action: "page.read", resource: ["data_source:documents", "data_source:lines", "data_source:clauses"] },

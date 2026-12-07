@@ -2,8 +2,8 @@
 // quick capture, and the source panel shared with Write. The Cuts tab lists
 // video cuts at Ready to Post (rule: lib/cut-list.ts).
 import { AUTHOR } from "./author.ts"
-import { openExternalUrl, openPage } from "@notionhq/custom-blocks/navigation"
-import { pageId } from "./pageId.ts"
+import { OpenRow } from "./OpenRow.tsx"
+import { openExternalUrl } from "@notionhq/custom-blocks/navigation"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { cutList } from "./lib/cut-list.ts"
 import { hook } from "./cards.tsx"
@@ -84,7 +84,7 @@ export function SourcePanel(props: {
           <Icon name="ext" /><span>{host(s.sourceUrl)}</span>
         </a>
       )}
-      <button className="src" onClick={() => void openPage(pageId(s.key), { mode: "side_peek" })}><Icon name="page" /><span>Open the signal</span></button>
+      <OpenRow page={s.ref} label="Open the signal" />
       <div className="sp-sec">Posts from this signal</div>
       {posts.length ? (
         posts.map((p) => {

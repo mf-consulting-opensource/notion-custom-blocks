@@ -14,8 +14,10 @@ worker.customBlock("what-moves-this-objective", {
   slashCommand: "what-moves-this-objective",
   version: 1,
   dataSources: DATA_SOURCES,
+  pages: {},
   grants: [
-    { action: "page.read", resource: ["data_source:objectives", "data_source:keyResults", "data_source:checkins"] },
+    // containing_page: the module reads its own page once, to learn which objective it is on.
+    { action: "page.read", resource: ["containing_page", "data_source:objectives", "data_source:keyResults", "data_source:checkins"] },
     { action: "page.update", resource: ["data_source:keyResults"] },
     { action: "page.insert", resource: ["data_source:checkins"] },
   ],

@@ -1,3 +1,4 @@
+import { NotionPage } from "@notionhq/custom-blocks/pages"
 import { openPage } from "@notionhq/custom-blocks/navigation"
 import { useTheme } from "@notionhq/custom-blocks/react"
 import { useEffect, useRef, useState } from "react"
@@ -202,6 +203,11 @@ type FocusProps = {
 
 function Focus({ task, now, busy, receipt, next, ...on }: FocusProps) {
   const [minutes, setMinutes] = useState<number>(DEFAULT_LENGTH)
+  const [openError, setOpenError] = useState<string | null>(null)
+  async function openRow(id: string) {
+    const result = await openPage(NotionPage.fromId(id), { mode: "side_peek" })
+    setOpenError(result.status === "error" ? result.error.message : null)
+  }
   const s = task.session
   const done = task.status === "Done"
   const p = phase(s, now)
@@ -212,7 +218,7 @@ function Focus({ task, now, busy, receipt, next, ...on }: FocusProps) {
   const left = s ? 1 - elapsedExact(s, now) / (s.minutes * 60) : 1
   const press = busy || done ? undefined : p === "Ready" ? () => on.onStart(minutes) : p === "Running" ? on.onPause : p === "Paused" ? on.onResume : undefined
   const time = s ? clock(remainingSeconds(s, now)) : clock(minutes * 60)
-  // The receipt shows what Notion returned, not what we hoped to write.
+  // Prefer the saved row. If the read-back fails, the receipt uses the acknowledged change.
   const row = receipt ? receipt.saved : task
 
   return (
@@ -239,9 +245,10 @@ function Focus({ task, now, busy, receipt, next, ...on }: FocusProps) {
                 </dl>
               </div>
               <div className="actions">
-                <button type="button" className="btn primary" disabled={!row} onClick={() => void openPage(task.key, { mode: "side_peek" })}>Open the row</button>
+                <button type="button" className="btn primary" disabled={!row} onClick={() => void openRow(task.key)}>Open the row</button>
                 {next ? <button type="button" className="btn" onClick={on.onNext}>Next task</button> : <button type="button" className="btn" onClick={on.onBack}>Back to Today</button>}
               </div>
+              {openError && <p role="alert">{openError}</p>}
               <button type="button" className="quiet" disabled={busy} onClick={on.onReopen}>Not done after all</button>
             </>
           ) : (

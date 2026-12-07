@@ -69,7 +69,8 @@ test("what fits now needs this much energy or less, and a running session wins",
 })
 
 test("energy survives the trip through the row, and an unknown option counts as not placed", () => {
-  const read = (energy: unknown) => fromPage({ pageKey: "x", getPropertyByKey: (k: string) => (k === "energy" ? energy : null) } as any).energy
+  const read = (energy: { type: "select"; select: { name: string } | null }) =>
+    fromPage("x", { getPropertyByKey: (k) => k === "energy" ? { ...energy, id: k } : null }).energy
   for (const l of ["Deep", "Steady", "Light"] as const) assert.equal(read(energyInput(l).energy), l)
   assert.equal(read(energyInput(null).energy), null)
   assert.equal(read({ type: "select", select: { name: "Heroic" } }), null)
@@ -80,4 +81,20 @@ test("today and focused minutes follow the Today block", () => {
   assert.equal(isOnToday(done, "2026-12-04"), true)
   assert.equal(isOnToday(done, "2026-12-05"), false)
   assert.equal(focusedMinutes([done, task("a", "Deep", { focusedMinutes: 0.8 })]), 10.8)
+})
+
+test("restricted task text uses placeholders and readable text keeps its formatting runs", () => {
+  const hidden = fromPage("row-id", {
+    getPropertyByKey: (key) => key === "title"
+      ? { id: key, type: "title", restricted: true, title: null }
+      : { id: key, type: "rich_text", restricted: true, richText: null },
+  })
+  assert.deepEqual([hidden.key, hidden.title, hidden.note], ["row-id", "Untitled", ""])
+
+  const readable = fromPage("row-id", {
+    getPropertyByKey: (key) => key === "note"
+      ? { id: key, type: "rich_text", richText: [{ plainText: "Next " }, { plainText: "step" }] }
+      : null,
+  })
+  assert.equal(readable.note, "Next step")
 })

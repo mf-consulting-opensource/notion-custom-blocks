@@ -46,10 +46,10 @@ worker.customBlock("waterfall-slip", {
   description: "For the open task: what it waits for, what it holds up, and what moves if it runs late.",
   slashCommand: "waterfall-slip",
   version: 1,
+  pages: {},
   dataSources: { tasks, changes },
-  // No containing_page grant: Notion would ask for access again on every task, and the open row is in Tasks anyway.
   grants: [
-    { action: "page.read", resource: ["data_source:tasks", "data_source:changes"] },
+    { action: "page.read", resource: ["containing_page", "data_source:tasks", "data_source:changes"] },
     { action: "page.update", resource: ["data_source:tasks", "data_source:changes"] },
     { action: "page.insert", resource: "data_source:changes" },
   ],
@@ -64,6 +64,7 @@ worker.customBlock("waterfall-gates", {
   description: "What stands between the plan and its last milestone: each gate, what it still needs and who has it.",
   slashCommand: "waterfall-gates",
   version: 1,
+  pages: {},
   dataSources: { tasks },
   grants: [
     { action: "page.read", resource: "data_source:tasks" },

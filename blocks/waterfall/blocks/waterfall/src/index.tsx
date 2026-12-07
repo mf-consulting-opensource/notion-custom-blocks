@@ -2,10 +2,8 @@ import { NotionCustomBlock, useTheme } from "@notionhq/custom-blocks/react"
 import { useLayoutEffect } from "react"
 import { createRoot } from "react-dom/client"
 import { App } from "./App.tsx"
-import { boundPropertyId, makeNotionIO, useNotionPlan } from "./notion-store.ts"
+import { notionIO as io, useNotionPlan } from "./notion-store.ts"
 import "./style.css"
-
-const io = makeNotionIO(boundPropertyId)
 
 function Block() {
   const theme = useTheme()

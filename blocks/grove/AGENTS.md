@@ -22,7 +22,7 @@ This is the shared Tasks schema of the Today, Energy and Grove blocks. Grove nee
 | `status` | Status | status | Not started, In progress, Done (Notion's defaults) | yes | yes | yes |
 | `day` | Day | date (date only) | | yes | yes | no |
 | `area` | Area | select | Writing, Design, Planning, Admin, Errands | yes | yes (picks the tree species) | no |
-| `note` | Next step | rich_text | | yes | yes | no |
+| `note` | Next step | `rich_text` (SDK value `richText`) | | yes | yes | no |
 | `order` | Order | number | | yes | yes (sort) | no |
 | `energy` | Energy | select | Deep, Steady, Light | no (Energy block) | no | no |
 | `focusedMinutes` | Focused minutes | number | | yes | yes | yes |
@@ -48,7 +48,7 @@ A task shows when it is not Done and its `Day` is today or earlier, or when it w
 | `waterings` | Waterings | number | | yes | yes |
 | `wateredOn` | Last watered | date (date only) | | yes | yes |
 | `seed` | Seed | number | shapes the tree | yes | yes |
-| `key` | Plant key | rich_text | `<task id>:<day>`, one tree per task and day | yes | yes |
+| `key` | Plant key | `rich_text` (SDK value `richText`) | `<task id>:<day>`, one tree per task and day | yes | yes |
 | `task` | Task | relation | one-way, to the Tasks data source | yes | yes |
 
 The relation is **one-way** (`single_property`): Grove points at Tasks, and Tasks gets no new property. No formulas or rollups. The species follows the task's Area: Writing Morrowbloom, Design Emberel, Planning Silverlin, Admin Fennspire, Errands Hollin, anything else Veilwood (`blocks/grove/src/grove.ts`).

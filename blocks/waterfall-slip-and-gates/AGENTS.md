@@ -64,8 +64,8 @@ No formulas or rollups.
 ### Grants (in `src/index.ts`)
 
 - If this slips: `page.read` and `page.update` on Tasks and Plan Changes, `page.insert` on Plan Changes.
-  It has no `containing_page` grant on purpose: Notion would then ask for access on every task page, and
-  the open row is in Tasks anyway.
+  It also requests `page.read` on `containing_page`. The module follows the open page’s URL to find its
+  row in the Tasks query. All task properties come from that bound query.
 - Gates: `page.read` and `page.update` on Tasks.
 
 ## How dates are calculated
@@ -131,7 +131,7 @@ is missing.
    - Node.js 22.18 or newer (the SDK recommends 24). The scripts run TypeScript directly with `node`.
    - The `ntn` CLI, logged in to the workspace you want (`ntn login`). Deploy from the account that will
      add the view and the layout module (see step 6).
-2. **Install and check.** In this folder:
+2. **Install and check.** This block pins Custom Blocks 0.10.0, Workers 0.9.13 and the local dev shell 0.6.3. In this folder:
    ```sh
    npm ci
    npm test          # date engine, slip impact, gates
@@ -170,7 +170,7 @@ is missing.
      layout editor's preview says "This custom block is unavailable"; that is normal. It renders on the
      rows afterwards.
 7. **Approve access.** The first time each person opens one of the blocks, Notion shows a review card
-   listing the databases it wants. Each viewer approves it once per block. Viewers also need access to the
+   listing the requested resources. If this slips also requests read access to the current page. Viewers need access to the
    databases themselves: the blocks don't grant data access.
 
 **Local preview, no Notion needed.** `npm run preview` opens both blocks on in-memory sample rows. URL

@@ -22,7 +22,7 @@ This is the shared Tasks schema of the Today, Energy and Grove blocks. Today nee
 | `status` | Status | status | Not started, In progress, Done (Notion's defaults) | yes | yes | yes |
 | `day` | Day | date (date only) | | yes | yes | when a task is added |
 | `area` | Area | select | Writing, Design, Planning, Admin, Errands (any names work) | yes | yes | no |
-| `note` | Next step | rich_text | | yes | yes | no |
+| `note` | Next step | `rich_text` (SDK value `richText`) | | yes | yes | no |
 | `order` | Order | number | | yes | yes (sort) | when a task is added |
 | `energy` | Energy | select | Deep, Steady, Light | no (Energy block) | no | no |
 | `focusedMinutes` | Focused minutes | number | | yes | yes | yes |

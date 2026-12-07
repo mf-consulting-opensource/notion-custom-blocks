@@ -1,7 +1,7 @@
 // Connects the score rules to the bound Notion data source.
 
 import { NotionDataSource } from "@notionhq/custom-blocks/data-sources"
-import { createPage, type NotionPage, type NotionPageData } from "@notionhq/custom-blocks/pages"
+import { createPage, type NotionPage, type NotionPageData, type PageTarget } from "@notionhq/custom-blocks/pages"
 import { useQuerySubscription } from "@notionhq/custom-blocks/react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { type SaveResult, saveBest, type ScoreRow, type ScoreStore, standing } from "./scores"
@@ -14,21 +14,31 @@ const PLAYER_NAME = "You"
 const PENDING_KEY = "wick:unsaved-best"
 const PENDING_FOR_MS = 12 * 60 * 60 * 1000
 
+/** A row reference whose page ID is known: a query row or a page the block just created. */
+type RowPage = NotionPage<Extract<PageTarget, { type: "page_id" | "data_source_descendant" }>>
+
 export type SaveState =
   | { status: "idle" }
   | { status: "saving"; score: number }
   | { status: "failed"; score: number; reason: string }
   | Extract<SaveResult, { best: number }>
 
-function toRow(data: NotionPageData): ScoreRow {
-  const pilot = data.getPropertyByKey("pilot")
+function scoreOf(data: NotionPageData): number | null {
   const lit = data.getPropertyByKey("lit")
+  return lit?.type === "number" && !lit.restricted ? lit.number ?? 0 : null
+}
+
+// Unknown roles or scores make the board incomplete. Never use them to create or overwrite a best.
+function toRow(key: string, data: NotionPageData): ScoreRow | null {
+  const pilot = data.getPropertyByKey("pilot")
   const role = data.getPropertyByKey("role")
+  const lit = scoreOf(data)
+  if (lit === null || role?.type !== "select" || role.restricted) return null
   return {
-    key: data.pageKey,
-    pilot: (pilot?.type === "title" ? pilot.title.map(t => t.plain_text).join("") : "") || "Unnamed pilot",
-    lit: (lit?.type === "number" ? lit.number : null) ?? 0,
-    isPlayer: role?.type === "select" && role.select?.name === PLAYER_ROLE,
+    key,
+    pilot: (pilot?.type === "title" ? (pilot.title ?? []).map(t => t.plainText).join("") : "") || "Unnamed pilot",
+    lit,
+    isPlayer: role.select?.name === PLAYER_ROLE,
   }
 }
 
@@ -67,43 +77,43 @@ export function useScores() {
     NotionDataSource.fromKey("scores").createQuery({ sorts: [{ key: "lit", direction: "descending" }] }),
     { limit: MOST_ROWS },
   )
-  const loading = query.status === "loading" || (query.status === "success" && query.value.isLoading)
-  const items = query.status === "success" && !loading && !query.value.error ? query.value.items : null
-  const complete = query.status === "success" && !query.value.hasMore
-  const rows = items?.map(item => toRow(item.data)) ?? null
-
-  // Sorted best first, so this is the player's best row even if someone duplicated it.
-  const at = rows?.findIndex(row => row.isPlayer) ?? -1
-  const player = at >= 0 ? { page: items![at].page, lit: rows![at].lit } : undefined
-  // "No row yet" is only certain when every row was seen. Otherwise a save could create a second one.
-  const ready = player !== undefined || (rows !== null && complete)
-  const savedBest = ready ? (player?.lit ?? 0) : null
+  const loading = query.status === "loading"
+  const known = query.items.flatMap(({ page, data }) => {
+    const row = toRow(page.target.pageId, data)
+    return row ? [{ page, row }] : []
+  })
+  const readable = query.items.length === known.length
+  const complete = query.status === "success" && !query.hasMore && readable
+  const player = known.find(({ row }) => row.isPlayer)
+  const ready = query.status === "success" && readable && (player !== undefined || complete)
+  const savedBest = ready ? (player?.row.lit ?? 0) : null
 
   // The host confirms a save slightly before the live query shows it. Bridge that moment only.
   const [confirmed, setConfirmed] = useState<number | null>(null)
   useEffect(() => setConfirmed(null), [savedBest])
   const best = savedBest === null ? confirmed : Math.max(savedBest, confirmed ?? 0)
 
-  const latest = useRef({ ready: false, page: undefined as NotionPage | undefined })
-  const created = useRef<NotionPage | undefined>(undefined)
+  const latest = useRef({ ready: false, page: undefined as RowPage | undefined })
+  const created = useRef<RowPage | undefined>(undefined)
   latest.current = { ready, page: player?.page ?? created.current }
 
   const store = useMemo<ScoreStore>(
     () => ({
       async read() {
         const { ready, page } = latest.current
-        if (!page) {
-          return ready ? { status: "none" } : { status: "error", reason: "The scores database isn’t available." }
-        }
+        if (!ready) return { status: "error", reason: "The scores database isn’t available." }
+        if (!page) return { status: "none" }
         const result = await page.get()
         if (result.status === "error") return { status: "error", reason: explain(result.error) }
-        return { status: "row", key: page.getKey(), lit: toRow(result.page).lit }
+        const lit = scoreOf(result.data)
+        if (lit === null) return { status: "error", reason: "The current best is unavailable." }
+        return { status: "row", key: page.target.pageId, lit }
       },
-      async update(_key, lit) {
-        const result = await latest.current.page!.updateByKey({ properties: scoreProperties(lit) })
-        return result.status === "error"
-          ? { status: "error", reason: explain(result.error) }
-          : { status: "ok", lit: toRow(result.page).lit }
+      async update(key, lit) {
+        const page = NotionDataSource.fromKey("scores").page(key)
+        const result = await page.updateByKey({ properties: scoreProperties(lit) })
+        if (result.status === "error") return { status: "error", reason: explain(result.error) }
+        return { status: "ok", lit }
       },
       async create(lit) {
         const result = await createPage({
@@ -116,7 +126,7 @@ export function useScores() {
         })
         if (result.status === "error") return { status: "error", reason: explain(result.error) }
         created.current = result.page
-        return { status: "ok", lit: toRow(result.data).lit }
+        return { status: "ok", lit }
       },
     }),
     [],
@@ -163,6 +173,6 @@ export function useScores() {
     save,
     submit,
     /** Null when the whole board isn't known, so a rank is never guessed. */
-    standingFor: (score: number) => (rows && complete ? standing(rows, score) : null),
+    standingFor: (score: number) => (complete ? standing(known.map(({ row }) => row), score) : null),
   }
 }

@@ -153,7 +153,8 @@ the keys: the code reads and writes by key.
 - **A different objective rule** (for example an unweighted average, or the lowest key result). Change `rollup` in
   `rollup.ts`. Equal weights already give a plain average without code changes.
 - **Owner as a Person property.** The blocks read Owner as text. Either add a text Owner (a formula will not do:
-  the type must be text), or change the manifest type to `people` and the `text(d, "owner")` read in `data.ts`.
+  the type must be text), or change the manifest type to `people` and the `text(d, "owner")` read in `data.ts` (a `people` value reads
+  as `{ type: "people", people: [{ object, id }] }`, or `restricted: true` with `people: null`).
 - **Quarters in another format** (dates, "H2", "FY27 Q1"). Grouping still works on the exact select value, but
   the pace needs `Qn YYYY`. Change `quarterElapsed` in `rollup.ts`.
 - **A key result linked to several objectives.** The visualiser counts it under the first related objective only.
@@ -178,6 +179,10 @@ Viewers who can only read the databases see the figures; saving needs edit acces
 - A Notion workspace on a plan that can run Workers (Business or Enterprise). Custom blocks are in public beta.
 - Permission to deploy Workers in that workspace, and edit access to the page or databases you will use.
 - Node.js 22.18 or later (the scripts import `src/manifest.ts` directly).
+- The block is built on `@notionhq/custom-blocks` 0.10.0 (pinned exactly) and `@notionhq/workers` 0.9.13. In 0.10
+  property values are camelCase (`richText`, `multiSelect`), a value the viewer may not see reads as
+  `restricted: true` with a null value (the block shows it as empty), and query rows come from `.items`, identified
+  by `page.target.pageId`. See `node_modules/@notionhq/custom-blocks/docs/` after `npm ci`.
 - The `ntn` CLI, logged in to that workspace: `ntn login`, then `ntn --help` to check.
 
 ### Steps (all from this folder)

@@ -1,7 +1,8 @@
 // What a planted tree is, how it grows out of a focus session, and what the streak means.
 // Everything is derived from the task row, so a retry, a double click or a reload
 // computes the same tree again instead of a second one.
-import type { NotionPageData, NotionPagePropertyInputMap } from "@notionhq/custom-blocks/pages"
+import type { NotionRichTextItem } from "@notionhq/custom-blocks"
+import type { NotionPageData, NotionPagePropertyWrites } from "@notionhq/custom-blocks/pages"
 import { addDays, localDay, localTime, readDateTime, ZONE } from "./dates.ts"
 import { elapsedExact, type Session } from "./session.ts"
 import type { Task } from "./task.ts"
@@ -124,10 +125,9 @@ export const water = (t: Tree, today: string): Tree =>
 
 // ---- rows ----
 
-const plain = (items: readonly { plain_text?: string; text?: { content: string } | null }[]) =>
-  items.map((t) => t.plain_text ?? t.text?.content ?? "").join("")
+const plain = (items: NotionRichTextItem[] | null) => items?.map((t) => t.plainText ?? "").join("") ?? ""
 
-export function treeFromPage(data: NotionPageData): Tree | null {
+export function treeFromPage(pageId: string, data: Pick<NotionPageData, "getPropertyByKey">): Tree | null {
   const p = (key: string) => data.getPropertyByKey(key)
   const num = (key: string) => {
     const v = p(key)
@@ -141,13 +141,13 @@ export function treeFromPage(data: NotionPageData): Tree | null {
   const planted = date("planted")
   if (!planted) return null
   const kind = species?.type === "select" ? species.select?.name : null
-  const text = key?.type === "rich_text" ? plain(key.rich_text) : ""
+  const text = key?.type === "rich_text" ? plain(key.richText) : ""
   return {
-    page: data.pageKey,
-    key: text || data.pageKey,
+    page: pageId,
+    key: text || pageId,
     name: (name?.type === "title" ? plain(name.title) : "") || "Untitled",
     species: SPECIES.find((s) => s === kind) ?? "Veilwood",
-    seed: num("seed") ?? seedFrom(data.pageKey),
+    seed: num("seed") ?? seedFrom(pageId),
     day: planted.day,
     time: planted.time,
     minutes: num("minutes") ?? 0,
@@ -155,25 +155,25 @@ export function treeFromPage(data: NotionPageData): Tree | null {
     finished: finished?.type === "checkbox" ? Boolean(finished.checkbox) : true,
     waterings: num("waterings") ?? 0,
     wateredOn: date("wateredOn")?.day ?? null,
-    task: task?.type === "relation" ? (task.relation[0]?.id ?? null) : null,
+    task: task?.type === "relation" ? (task.relation?.[0]?.id ?? null) : null,
   }
 }
 
-export function treeProperties(t: Tree): NotionPagePropertyInputMap {
+export function treeProperties(t: Tree): NotionPagePropertyWrites {
   return {
     name: { type: "title", title: [{ text: { content: t.name } }] },
-    planted: { type: "date", date: t.time ? { start: `${t.day}T${t.time}:00`, time_zone: ZONE } : { start: t.day } },
+    planted: { type: "date", date: t.time ? { start: `${t.day}T${t.time}:00`, timeZone: ZONE } : { start: t.day } },
     minutes: { type: "number", number: t.minutes },
     growth: { type: "number", number: t.growth },
     finished: { type: "checkbox", checkbox: t.finished },
     species: { type: "select", select: { name: t.species } },
     seed: { type: "number", number: t.seed },
-    key: { type: "rich_text", rich_text: [{ text: { content: t.key } }] },
+    key: { type: "rich_text", richText: [{ text: { content: t.key } }] },
     ...(t.task ? { task: { type: "relation", relation: [{ id: t.task }] } } : {}),
-  } as NotionPagePropertyInputMap
+  }
 }
 
-export const waterProperties = (t: Tree): NotionPagePropertyInputMap => ({
+export const waterProperties = (t: Tree): NotionPagePropertyWrites => ({
   waterings: { type: "number", number: t.waterings },
   wateredOn: { type: "date", date: t.wateredOn ? { start: t.wateredOn } : null },
 })

@@ -79,8 +79,8 @@ Key results and Check-ins; Waterfall and If this slips + Gates share one plan.
 ## Requirements
 
 - A Notion plan that can run Workers: **Business or Enterprise**. Custom blocks are in **public beta**, so the SDK,
-  the CLI and the UI may still change; these blocks were built on `@notionhq/custom-blocks` 0.7.0 and
-  `@notionhq/workers` 0.9.10.
+  the CLI and the UI may still change; these blocks run on `@notionhq/custom-blocks` 0.10.0 and
+  `@notionhq/workers` 0.9.13.
 - The Notion CLI, `ntn`, logged in to your workspace (`ntn login`).
 - Node.js 22.18 or newer (Notion recommends 24).
 - Edit access to the page or databases you set the block up on. Each viewer approves the block's data access once.

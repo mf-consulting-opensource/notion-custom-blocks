@@ -16,6 +16,7 @@ worker.customBlock("social-scheduler", {
   icon: { type: "emoji", emoji: "✍️" },
   slashCommand: "social-scheduler",
   version: 1,
+  pages: {},
   dataSources: DATA_SOURCES,
   grants: [
     { action: "page.read", resource: ["data_source:posts", "data_source:signals", "data_source:cuts", "data_source:mentions"] },

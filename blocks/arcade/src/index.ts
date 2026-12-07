@@ -13,6 +13,7 @@ worker.customBlock(BLOCK_KEY, {
   icon: { type: "emoji", emoji: "🏮" },
   slashCommand: BLOCK_KEY,
   version: 1,
+  pages: {},
   dataSources: { scores: SCORES_DATA_SOURCE },
   grants: [
     { action: "page.read", resource: "data_source:scores" },

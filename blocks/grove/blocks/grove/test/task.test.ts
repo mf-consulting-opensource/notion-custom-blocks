@@ -1,7 +1,8 @@
+import type { NotionPagePropertyValue, NotionPagePropertyWrites } from "@notionhq/custom-blocks/pages"
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { localDay, readDateTime, yesterday } from "../src/dates.ts"
-import { changes, fromPage, isOnToday, reflects, toProperties, type Task } from "../src/task.ts"
+import { changes, fromPage, isOnToday, reflects, toProperties, type Patch, type Task } from "../src/task.ts"
 
 const NOW = Date.parse("2026-12-03T22:30:00Z") // 23:30 in Berlin
 const task: Task = {
@@ -9,15 +10,22 @@ const task: Task = {
   focusedMinutes: 10, completed: null, session: null,
 }
 /** Plays a patch through Notion's property shapes and back, as a saved row would. */
-const roundTrip = (t: Task, patch: object) => {
-  const props: Record<string, any> = {
-    title: { type: "title", title: [{ plain_text: t.title }] },
-    area: { type: "select", select: { name: t.area } },
+const roundTrip = (t: Task, patch: Patch) => {
+  const props: NotionPagePropertyWrites = {
+    title: { type: "title", title: [{ plainText: t.title }] },
+    area: { type: "select", select: t.area ? { name: t.area } : null },
     order: { type: "number", number: t.order },
     ...toProperties({ status: t.status, focusedMinutes: t.focusedMinutes, completed: t.completed, session: t.session }),
     ...toProperties(patch),
   }
-  return fromPage({ pageKey: t.key, getPropertyByKey: (k: string) => props[k] ?? null } as any)
+  return fromPage(t.key, {
+    getPropertyByKey: (key) => {
+      const value = props[key]
+      if (!value) return null
+      assert.ok(value.type !== "relation", "Tasks has no relation properties")
+      return { ...value, id: key }
+    },
+  })
 }
 
 test("start, pause, resume and complete survive the trip through the row", () => {
@@ -52,8 +60,8 @@ test("a row only counts as caught up when every changed field matches", () => {
 })
 
 test("a half-edited session on the row is ignored", () => {
-  const props: Record<string, any> = { sessionState: { type: "select", select: { name: "Running" } }, sessionMinutes: { type: "number", number: 25 } }
-  assert.equal(fromPage({ pageKey: "x", getPropertyByKey: (k: string) => props[k] ?? null } as any).session, null)
+  const props: Record<string, NotionPagePropertyValue> = { sessionState: { id: "sessionState", type: "select", select: { name: "Running" } }, sessionMinutes: { id: "sessionMinutes", type: "number", number: 25 } }
+  assert.equal(fromPage("x", { getPropertyByKey: (k: string) => props[k] ?? null }).session, null)
 })
 
 test("days are Berlin days, near midnight and across both date formats", () => {
@@ -68,4 +76,20 @@ test("Today keeps open tasks and drops ones finished on another day", () => {
   assert.equal(isOnToday(task, "2026-12-03"), true)
   const done = { ...task, status: "Done" as const, completed: { day: "2026-12-02", time: "10:00" } }
   assert.equal(isOnToday(done, "2026-12-03"), false)
+})
+
+test("restricted task text uses placeholders and readable text keeps its formatting runs", () => {
+  const hidden = fromPage("row-id", {
+    getPropertyByKey: (key) => key === "title"
+      ? { id: key, type: "title", restricted: true, title: null }
+      : { id: key, type: "rich_text", restricted: true, richText: null },
+  })
+  assert.deepEqual([hidden.key, hidden.title, hidden.note], ["row-id", "Untitled", ""])
+
+  const readable = fromPage("row-id", {
+    getPropertyByKey: (key) => key === "note"
+      ? { id: key, type: "rich_text", richText: [{ plainText: "Next " }, { plainText: "step" }] }
+      : null,
+  })
+  assert.equal(readable.note, "Next step")
 })

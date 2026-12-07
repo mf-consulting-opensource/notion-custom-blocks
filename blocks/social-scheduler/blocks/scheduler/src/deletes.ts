@@ -48,6 +48,13 @@ export function saved(d: Deletes, post: Post): Deletes {
   return { ...d, restored: new Map(d.restored).set(post.key, { ...r, copy: post }) }
 }
 
+/** A successful write can outlive its read-back. Keep the acknowledged text on a restored draft. */
+export function savedText(d: Deletes, key: string, text: string, snapshot: Post | null): Deletes {
+  if (snapshot) return saved(d, snapshot)
+  const copy = d.restored.get(key)?.copy
+  return copy ? saved(d, { ...copy, text }) : d
+}
+
 /** Edited after the delete. Strictly later: an edit in the same tick as the deleted row is indistinguishable from it. */
 const fresh = (row: Post | undefined, r: Restored) => row !== undefined && Date.parse(row.lastEdited) > Date.parse(r.staleAt)
 

@@ -1,3 +1,4 @@
+import { NotionPage } from "@notionhq/custom-blocks/pages"
 import { openPage } from "@notionhq/custom-blocks/navigation"
 import { useTheme } from "@notionhq/custom-blocks/react"
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react"
@@ -38,6 +39,12 @@ export function App() {
     return () => clearTimeout(t)
   }, [note])
 
+  async function openRow(id: string) {
+    setNote(null)
+    const result = await openPage(NotionPage.fromId(id), { mode: "side_peek" })
+    if (result.status === "error") setNote({ kind: "failed", message: result.error.message, retry: () => void openRow(id) })
+  }
+
   async function move(task: Task, to: Level | null) {
     if (task.energy === to) return
     const about = { key: task.key, title: task.title, from: task.energy }
@@ -45,7 +52,7 @@ export function App() {
     setNote(mine)
     const result = await setEnergy(task.key, to)
     // A newer move owns the message line; a failure always gets it.
-    if (!result.ok) setNote({ kind: "failed", message: `“${task.title}” is back where it was. ${result.message}`, retry: () => void move(task, to) })
+    if (!result.ok) setNote({ kind: "failed", message: `Not saved. “${task.title}” is back where it was. ${result.message}`, retry: () => void move(task, to) })
     else setNote((n) => (n === mine ? { kind: "saved", ...about, to: result.energy } : n))
   }
 
@@ -117,7 +124,7 @@ export function App() {
           <h1>{current ? `${current.level} until ${clockOf(current.to)}` : minute < WINDOWS[0].from ? `The day starts at ${clockOf(WINDOWS[0].from)}` : "The day is over"}</h1>
           <p className="fits">
             {fit ? (
-              <><span>{phase(fit.session, now) === "Running" ? "You’re on" : minute < WINDOWS[0].from ? "First up:" : "Fits right now:"}</span> <button type="button" onClick={() => void openPage(fit.key, { mode: "side_peek" })}>{fit.title}</button></>
+              <><span>{phase(fit.session, now) === "Running" ? "You’re on" : minute < WINDOWS[0].from ? "First up:" : "Fits right now:"}</span> <button type="button" onClick={() => void openRow(fit.key)}>{fit.title}</button></>
             ) : openCount === 0 ? (tasks.length ? "Everything planned for today is done." : "Nothing planned for today.")
               : current ? `Nothing here is ${current.level === "Light" ? "light" : "this easy or easier"}. Move a task, or take a break.` : `${openCount} still open.`}
           </p>
@@ -168,14 +175,14 @@ export function App() {
 
       <footer className="foot">
         {note?.kind === "failed" ? (
-          <p role="alert"><strong>Not saved.</strong> {note.message} <button type="button" className="link" onClick={note.retry}>Try again</button></p>
+          <p role="alert">{note.message} <button type="button" className="link" onClick={note.retry}>Try again</button></p>
         ) : picked ? (
           <div className="pick">
             <p>{picked.title}</p>
             <div className="levels" role="radiogroup" aria-label={`Energy for ${picked.title}`}>
               {LEVELS.map((l) => <button key={l} type="button" role="radio" aria-checked={picked.energy === l} data-level={l} onClick={() => void move(picked, l)}>{l}</button>)}
             </div>
-            <button type="button" className="btn" onClick={() => void openPage(picked.key, { mode: "side_peek" })}>Open the row</button>
+            <button type="button" className="btn" onClick={() => void openRow(picked.key)}>Open the row</button>
           </div>
         ) : note ? (
           <p aria-live="polite">

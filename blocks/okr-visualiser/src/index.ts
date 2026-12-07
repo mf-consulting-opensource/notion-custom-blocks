@@ -14,6 +14,7 @@ worker.customBlock("okr-visualiser", {
   slashCommand: "okr-visualiser",
   version: 1,
   dataSources: DATA_SOURCES,
+  pages: {},
   grants: [
     { action: "page.read", resource: ["data_source:objectives", "data_source:keyResults", "data_source:checkins"] },
     { action: "page.update", resource: ["data_source:keyResults"] },

@@ -15,6 +15,7 @@ worker.customBlock("waterfall", {
   description: "A project plan that shows what one late task does to everything after it.",
   slashCommand: "waterfall",
   version: 1,
+  pages: {},
   dataSources: {
     tasks: {
       name: "Tasks",

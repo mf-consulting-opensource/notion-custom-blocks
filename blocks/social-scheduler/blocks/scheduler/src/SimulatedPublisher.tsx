@@ -1,7 +1,7 @@
 // Runs the simulated publisher beside the app. The work list is the rows themselves (a
 // Send Request, or a queued time that has passed), so a reload or a closed page loses
 // nothing: the next open copy picks it up.
-import type { NotionPagePropertyInputMap } from "@notionhq/custom-blocks/pages"
+import type { NotionPagePropertyWrites } from "@notionhq/custom-blocks/pages"
 import { useEffect, useRef, useState } from "react"
 import { toPost, usePosts, type Post } from "./data.ts"
 import { needsWork, simulate, type RowPatch } from "./simulate.ts"
@@ -10,11 +10,11 @@ import { needsWork, simulate, type RowPatch } from "./simulate.ts"
 export const DELAY_MS = 1400
 const RETRY_MS = 3000
 
-const rich = (s: string) => ({ type: "rich_text" as const, rich_text: s ? [{ type: "text" as const, text: { content: s } }] : [] })
+const rich = (s: string) => ({ type: "rich_text" as const, richText: s ? [{ type: "text" as const, text: { content: s } }] : [] })
 const select = (name: string) => ({ type: "select" as const, select: { name } })
 const date = (start: string | null) => ({ type: "date" as const, date: start ? { start } : null })
 
-export function toProperties(p: RowPatch): NotionPagePropertyInputMap {
+export function toProperties(p: RowPatch): NotionPagePropertyWrites {
   return {
     ...(p.sendStatus ? { sendStatus: select(p.sendStatus) } : {}),
     ...(p.linkedinStatus ? { linkedinStatus: { type: "status" as const, status: { name: p.linkedinStatus } } } : {}),
@@ -62,7 +62,7 @@ export function SimulatedPublisher({ onReceipt }: { onReceipt: (key: string) => 
           // The row as it is now: another open copy may have answered already.
           const fresh = await p.ref.get()
           if (fresh.status !== "success") throw new Error(fresh.error.message)
-          const row = toPost(p.ref, fresh.page)
+          const row = toPost(p.ref, fresh.data)
           if (job(row) !== id) return
           const taken = latest.current.filter((o) => o.key !== p.key).flatMap((o) => [...queuedTime(o), ...(given.current.get(o.key) ? [given.current.get(o.key)!] : [])])
           const patch = simulate(row, taken, new Date().toISOString())

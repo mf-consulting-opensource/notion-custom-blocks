@@ -14,6 +14,7 @@ worker.customBlock("energy", {
   slashCommand: "energy",
   version: 1,
   dataSources: { tasks: TASKS_DATA_SOURCE },
+  pages: {},
   grants: [
     { action: "page.read", resource: "data_source:tasks" },
     { action: "page.update", resource: "data_source:tasks" },

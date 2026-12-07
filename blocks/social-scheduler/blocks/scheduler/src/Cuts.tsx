@@ -2,8 +2,8 @@
 // draft in Write. No video preview: the block sandbox blocks outside origins, so
 // the card shows frame, length, lens and summary and links out to Source (the
 // source video) and Cut File.
-import { openExternalUrl, openPage } from "@notionhq/custom-blocks/navigation"
-import { pageId } from "./pageId.ts"
+import { OpenRow } from "./OpenRow.tsx"
+import { openExternalUrl } from "@notionhq/custom-blocks/navigation"
 import type { CutState } from "./lib/cut-list.ts"
 import { clock, cutFacts, hook } from "./cards.tsx"
 import type { Cut, Post } from "./data.ts"
@@ -65,7 +65,7 @@ export function CutPanel(props: { cut: CutItem; posts: Post[]; here?: string; no
       {c.cutFile && (
         <a className="src" href={c.cutFile} title={c.cutFile} onClick={ext(c.cutFile)}><Icon name="film" /><span>Open the cut file</span></a>
       )}
-      <button className="src" onClick={() => void openPage(pageId(c.key), { mode: "side_peek" })}><Icon name="page" /><span>Open the cut</span></button>
+      <OpenRow page={c.ref} label="Open the cut" />
       <div className="sp-sec">Posts from this cut</div>
       {posts.length ? (
         posts.map((p) => (
