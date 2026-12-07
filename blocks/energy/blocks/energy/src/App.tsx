@@ -1,3 +1,4 @@
+import { NotionDataSource } from "@notionhq/custom-blocks/data-sources"
 import { openPage } from "@notionhq/custom-blocks/navigation"
 import { useTheme } from "@notionhq/custom-blocks/react"
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react"
@@ -117,7 +118,7 @@ export function App() {
           <h1>{current ? `${current.level} until ${clockOf(current.to)}` : minute < WINDOWS[0].from ? `The day starts at ${clockOf(WINDOWS[0].from)}` : "The day is over"}</h1>
           <p className="fits">
             {fit ? (
-              <><span>{phase(fit.session, now) === "Running" ? "You’re on" : minute < WINDOWS[0].from ? "First up:" : "Fits right now:"}</span> <button type="button" onClick={() => void openPage(fit.key, { mode: "side_peek" })}>{fit.title}</button></>
+              <><span>{phase(fit.session, now) === "Running" ? "You’re on" : minute < WINDOWS[0].from ? "First up:" : "Fits right now:"}</span> <button type="button" onClick={() => void openPage(NotionDataSource.fromKey("tasks").page(fit.key), { mode: "side_peek" })}>{fit.title}</button></>
             ) : openCount === 0 ? (tasks.length ? "Everything planned for today is done." : "Nothing planned for today.")
               : current ? `Nothing here is ${current.level === "Light" ? "light" : "this easy or easier"}. Move a task, or take a break.` : `${openCount} still open.`}
           </p>
@@ -175,7 +176,7 @@ export function App() {
             <div className="levels" role="radiogroup" aria-label={`Energy for ${picked.title}`}>
               {LEVELS.map((l) => <button key={l} type="button" role="radio" aria-checked={picked.energy === l} data-level={l} onClick={() => void move(picked, l)}>{l}</button>)}
             </div>
-            <button type="button" className="btn" onClick={() => void openPage(picked.key, { mode: "side_peek" })}>Open the row</button>
+            <button type="button" className="btn" onClick={() => void openPage(NotionDataSource.fromKey("tasks").page(picked.key), { mode: "side_peek" })}>Open the row</button>
           </div>
         ) : note ? (
           <p aria-live="polite">

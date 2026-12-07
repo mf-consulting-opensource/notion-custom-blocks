@@ -16,7 +16,7 @@ export const dayMonth = (d: Date) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: ZONE, day: "numeric", month: "long" }).format(d)
 
 /** Notion date-time input: wall time in ZONE plus the zone. Notion keeps minutes, not seconds. */
-export const localDateTime = (d: Date) => ({ start: `${localDay(d)}T${localTime(d)}:00`, time_zone: ZONE })
+export const localDateTime = (d: Date) => ({ start: `${localDay(d)}T${localTime(d)}:00`, timeZone: ZONE })
 
 /** Splits a Notion date-time into the ZONE day and HH:MM. Values without an offset are already wall time. */
 export function readDateTime(start: string): { day: string; time: string | null } {
