@@ -250,7 +250,9 @@ check that it builds and loads, and try the module itself in Notion. The logic i
 - **It only works in the Objectives page layout.** On any other page it says the page is not in the Objectives
   database. It finds its objective by the page it is on, not by a setting. Since custom blocks 0.10 the containing
   page reference carries no id, so the module reads that page once and takes the id from the end of its URL
-  (`src/pageId.ts`). If Notion gives the page no URL, the module also says it is not an objective.
+  (`src/pageId.ts`). If Notion gives the page no URL, the module also says it is not an objective. While it reads the
+  page again (Notion does this on navigation and when a peek opens as a full page), the last objective stays on
+  screen, dimmed and locked, so a half-typed check-in survives a switch from peek to full page.
 - **Saving is two writes**: first the key result (Actual, Target unchanged, Last check-in), then the check-in row. If
   the second fails, the module says the key result is saved and the check-in is not, and offers to write it. A retry
   first looks for a check-in with the same minute and actual, so it does not add a second one.

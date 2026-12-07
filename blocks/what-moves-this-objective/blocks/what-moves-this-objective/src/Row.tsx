@@ -1,6 +1,5 @@
-import { openPage } from "@notionhq/custom-blocks/navigation"
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react"
-import { alreadyWritten, saveCheckin, saveKeyResult, useHistory, type Draft, type KeyResult } from "./data"
+import { alreadyWritten, openRow, saveCheckin, saveKeyResult, useHistory, type Draft, type KeyResult } from "./data"
 import { num, points, whole, withUnit } from "./format"
 import { actualAt, zonedNow, parseNumber, progressOf, stepFor, type Share } from "./rollup"
 
@@ -91,6 +90,7 @@ function TryIt({ kr, draft, setDraft, nudge, onLock }: Pick<Props, "kr" | "draft
   const history = useHistory(kr)
   const [note, setNote] = useState("")
   const [phase, setPhase] = useState<Phase>({ at: "idle" })
+  const [openError, setOpenError] = useState<string | null>(null)
   const actual = draft === null ? kr.actual : parseNumber(draft)
   const invalid = draft !== null && actual === null
   const changed = draft !== null && actual !== kr.actual
@@ -151,10 +151,11 @@ function TryIt({ kr, draft, setDraft, nudge, onLock }: Pick<Props, "kr" | "draft
         <button type="button" className="primary" disabled={!ready} onClick={submit}>{phase.at === "saving" ? "Saving…" : "Save check-in"}</button>
         {changed && !locked && <button type="button" className="plain" onClick={drop}>Discard</button>}
         {!changed && !locked && kr.target !== null && kr.actual !== kr.target && <button type="button" className="plain" onClick={() => setDraft(num(kr.target))}>Try the target</button>}
-        <button type="button" className="plain end" onClick={() => void openPage(kr.page, { mode: "side_peek" })}>Open row</button>
+        <button type="button" className="plain end" onClick={() => void openRow(kr.page).then(setOpenError)}>Open row</button>
       </div>
       <div aria-live="polite">
         {invalid && <p className="problem">Enter a plain number, such as 4,700 or 4.2.</p>}
+        {openError && <p className="problem" role="alert">Notion did not open the row. {openError}</p>}
         {phase.at === "saved" && draft === null && <p className="done">Saved to Notion: {num(phase.from)} → {num(phase.to)}, with a new check-in.</p>}
         {phase.at === "failed" && (
           <p className="problem" role="alert">

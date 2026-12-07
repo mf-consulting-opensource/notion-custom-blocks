@@ -19,15 +19,28 @@ export function App() {
   return shell(<ContainingObjective page={at.page} />)
 }
 
-/** Reads the containing page once to learn its id; the rows themselves come from the bound data sources. */
+/**
+ * Reads the containing page to learn its id; the rows themselves come from the bound data sources.
+ * Notion sends a new location on navigation and also when the display mode changes (peek to full page). While the
+ * page is read again, keep the last objective on screen but locked, so a half-typed check-in is not lost; it unlocks
+ * when the read confirms the same page and starts afresh when it is another one.
+ */
 function ContainingObjective({ page }: { page: NotionPage }) {
   const here = usePage(page)
-  if (here.status === "loading") return <p className="quiet">Reading this objective…</p>
+  const [last, setLast] = useState<string | null>(null)
+  const confirmed = here.status === "success" ? pageIdOf(here) : undefined
+  if (confirmed !== undefined && confirmed !== last) setLast(confirmed)
   if (here.status === "error") return <p className="problem" role="alert">This page could not be read from Notion. {here.error.message}</p>
-  const pageKey = pageIdOf(here)
+  const pageKey = here.status === "success" ? confirmed : last
+  if (here.status === "loading" && !pageKey) return <p className="quiet">Reading this objective…</p>
   if (!pageKey) return <p className="quiet">This page is not in the Objectives database, so there is nothing to add up.</p>
+  const frozen = here.status !== "success"
   // One layout instance serves every row, so nothing may survive a change of page.
-  return <ObjectiveModule key={pageKey} pageKey={pageKey} />
+  return (
+    <div className="frame" inert={frozen} aria-busy={frozen}>
+      <ObjectiveModule key={pageKey} pageKey={pageKey} />
+    </div>
+  )
 }
 
 function ObjectiveModule({ pageKey }: { pageKey: string }) {
