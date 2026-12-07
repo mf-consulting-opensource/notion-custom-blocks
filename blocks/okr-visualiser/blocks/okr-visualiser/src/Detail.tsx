@@ -109,7 +109,7 @@ export function Detail({ kr, edit, setEdit, share, objectiveProgress, sum, onLoc
           <div className="actions">
             <button type="button" className="primary" disabled={busy || invalid || actual === null || target === null || phase.at === "failed"} onClick={submit}>{busy ? "Saving…" : "Save check-in"}</button>
             {changed && !busy && phase.at !== "failed" && <button type="button" className="plain" onClick={() => change({ actual: null, target: null })}>Discard</button>}
-            <button type="button" className="plain end" onClick={() => void openPage(kr.page.getKey(), { mode: "side_peek" })}>Open row in Notion</button>
+            <button type="button" className="plain end" onClick={() => void openPage(kr.page, { mode: "side_peek" })}>Open row in Notion</button>
           </div>
         </form>
 

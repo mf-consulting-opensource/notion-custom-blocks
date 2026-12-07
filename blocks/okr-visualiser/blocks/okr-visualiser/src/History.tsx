@@ -71,7 +71,7 @@ export function History({ kr, history }: { kr: KeyResult; history: HistoryData }
           return (
             <li key={c.id}>
               <button className={c.id === hover ? "on" : ""} onMouseEnter={() => setHover(c.id)} onMouseLeave={() => setHover(null)}
-                onClick={() => void openPage(c.id, { mode: "side_peek" })} title="Open this check-in in Notion">
+                onClick={() => void openPage(c.page, { mode: "side_peek" })} title="Open this check-in in Notion">
                 <span className="when">{shortDay(c.date)}</span>
                 <span className="value">{num(c.value)}</span>
                 <span className="delta">{before ? (c.value === before.value ? "same" : signed(Number((c.value! - before.value!).toFixed(3)))) : "first"}</span>
