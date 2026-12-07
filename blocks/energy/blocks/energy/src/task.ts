@@ -1,5 +1,6 @@
 // A task as this view sees it. Reading and the Today rule match the Today block; the only change it writes is Energy.
-import type { NotionPageData, NotionPagePropertyInputMap } from "@notionhq/custom-blocks/pages"
+import type { NotionRichTextItem } from "@notionhq/custom-blocks"
+import type { NotionPageData, NotionPagePropertyWrites } from "@notionhq/custom-blocks/pages"
 import { readDateTime } from "./dates.ts"
 import { LEVELS, type Level } from "./day.ts"
 import type { Session, SessionState } from "./session.ts"
@@ -18,10 +19,9 @@ export type Task = {
   session: Session | null
 }
 
-const plain = (items: readonly { plain_text?: string; text?: { content: string } | null }[]) =>
-  items.map((t) => t.plain_text ?? t.text?.content ?? "").join("")
+const plain = (items: NotionRichTextItem[] | null) => items?.map((t) => t.plainText ?? "").join("") ?? ""
 
-export function fromPage(data: NotionPageData): Task {
+export function fromPage(pageId: string, data: Pick<NotionPageData, "getPropertyByKey">): Task {
   const p = (key: string) => data.getPropertyByKey(key)
   const num = (key: string) => {
     const v = p(key)
@@ -40,10 +40,10 @@ export function fromPage(data: NotionPageData): Task {
   const startedMs = num("sessionStartedMs")
   const valid = state !== null && minutes !== null && minutes > 0 && (state !== "Running" || startedMs !== null)
   return {
-    key: data.pageKey,
+    key: pageId,
     title: (title?.type === "title" ? plain(title.title) : "") || "Untitled",
     area: select("area"),
-    note: note?.type === "rich_text" ? plain(note.rich_text) : "",
+    note: note?.type === "rich_text" ? plain(note.richText) : "",
     order: num("order") ?? Number.MAX_SAFE_INTEGER,
     status: (select("status") as Status | null) ?? "Not started",
     energy: LEVELS.find((l) => l === select("energy")) ?? null,
@@ -53,9 +53,9 @@ export function fromPage(data: NotionPageData): Task {
   }
 }
 
-export const energyInput = (energy: Level | null): NotionPagePropertyInputMap => ({
+export const energyInput = (energy: Level | null) => ({
   energy: { type: "select", select: energy && { name: energy } },
-})
+} satisfies NotionPagePropertyWrites)
 
 /** Open tasks planned for today or earlier, and what was finished today. */
 export function isOnToday(t: Task, today: string): boolean {

@@ -14,6 +14,7 @@ worker.customBlock("today", {
   slashCommand: "today",
   version: 1,
   dataSources: { tasks: TASKS_DATA_SOURCE },
+  pages: {},
   grants: [
     { action: "page.read", resource: "data_source:tasks" },
     { action: "page.insert", resource: "data_source:tasks" },
