@@ -151,7 +151,7 @@ function TryIt({ kr, draft, setDraft, nudge, onLock }: Pick<Props, "kr" | "draft
         <button type="button" className="primary" disabled={!ready} onClick={submit}>{phase.at === "saving" ? "Saving…" : "Save check-in"}</button>
         {changed && !locked && <button type="button" className="plain" onClick={drop}>Discard</button>}
         {!changed && !locked && kr.target !== null && kr.actual !== kr.target && <button type="button" className="plain" onClick={() => setDraft(num(kr.target))}>Try the target</button>}
-        <button type="button" className="plain end" onClick={() => void openPage(kr.page.getKey(), { mode: "side_peek" })}>Open row</button>
+        <button type="button" className="plain end" onClick={() => void openPage(kr.page, { mode: "side_peek" })}>Open row</button>
       </div>
       <div aria-live="polite">
         {invalid && <p className="problem">Enter a plain number, such as 4,700 or 4.2.</p>}

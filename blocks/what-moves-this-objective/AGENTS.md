@@ -154,7 +154,8 @@ the keys: the code reads and writes by key.
 - **A different objective rule** (for example an unweighted average, or the lowest key result). Change `rollup` in
   `rollup.ts`. Equal weights already give a plain average without code changes.
 - **Owner as a Person property.** The blocks read Owner as text. Either add a text Owner (a formula will not do:
-  the type must be text), or change the manifest type to `people` and the `text(d, "owner")` read in `data.ts`.
+  the type must be text), or change the manifest type to `people` and the `text(d, "owner")` read in `data.ts` (a `people` value reads
+  as `{ type: "people", people: [{ object, id }] }`, or `restricted: true` with `people: null`).
 - **Quarters in another format** (dates, "H2", "FY27 Q1"). Grouping still works on the exact select value, but
   the pace needs `Qn YYYY`. Change `quarterElapsed` in `rollup.ts`.
 - **A key result linked to several objectives.** The visualiser counts it under the first related objective only.
@@ -166,6 +167,7 @@ Each viewer approves these once, on an access card, before the block loads:
 
 | Grant | On | Why |
 |---|---|---|
+| `page.read` | The containing page | Read the page the module is on once, to learn which objective it is. |
 | `page.read` | Objectives, Key results, Check-ins | Read the rows. |
 | `page.update` | Key results | Write Actual, Target and Last check-in. |
 | `page.insert` | Check-ins | Add one check-in row per save. |
@@ -180,6 +182,10 @@ Viewers who can only read the databases see the figures; saving needs edit acces
 - Permission to deploy Workers in that workspace, and edit access to the page or databases you will use. Changing
   the Objectives page layout needs edit access to that database.
 - Node.js 22.18 or later (the scripts import `src/manifest.ts` directly).
+- The block is built on `@notionhq/custom-blocks` 0.10.0 (pinned exactly) and `@notionhq/workers` 0.9.13. In 0.10
+  property values are camelCase (`richText`, `multiSelect`), a value the viewer may not see reads as
+  `restricted: true` with a null value (the block shows it as empty), and query rows come from `.items`, identified
+  by `page.target.pageId`. See `node_modules/@notionhq/custom-blocks/docs/` after `npm ci`.
 - The `ntn` CLI, logged in to that workspace: `ntn login`, then `ntn --help` to check.
 
 ### Steps (all from this folder)
@@ -235,14 +241,16 @@ After a change to `src/manifest.ts` or `src/index.ts`, deploy again and run `npm
 ### Local preview
 
 `npm run dev` writes sample rows to `data/` and starts the dev shell (`ntn workers customblocks dev`). The dev shell
-cannot place the module on an objective's page: it has no way to choose the containing page, so the module says
-"This page is not in the Objectives database". Use the dev shell to check that it builds and loads, and try the
-module itself in Notion. The logic is covered by `npm test`.
+cannot place the module on an objective's page: its mock "Current page" gets a new id on every run and is never a
+row of the sample Objectives, so the module says "This page is not in the Objectives database". Use the dev shell to
+check that it builds and loads, and try the module itself in Notion. The logic is covered by `npm test`.
 
 ## Known limits and gotchas
 
 - **It only works in the Objectives page layout.** On any other page it says the page is not in the Objectives
-  database. It finds its objective by the page it is on, not by a setting.
+  database. It finds its objective by the page it is on, not by a setting. Since custom blocks 0.10 the containing
+  page reference carries no id, so the module reads that page once and takes the id from the end of its URL
+  (`src/pageId.ts`). If Notion gives the page no URL, the module also says it is not an objective.
 - **Saving is two writes**: first the key result (Actual, Target unchanged, Last check-in), then the check-in row. If
   the second fails, the module says the key result is saved and the check-in is not, and offers to write it. A retry
   first looks for a check-in with the same minute and actual, so it does not add a second one.

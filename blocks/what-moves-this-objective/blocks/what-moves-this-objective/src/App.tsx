@@ -1,7 +1,9 @@
-import { useContainingPage, useTheme } from "@notionhq/custom-blocks/react"
+import type { NotionPage } from "@notionhq/custom-blocks/pages"
+import { useContainingPage, usePage, useTheme } from "@notionhq/custom-blocks/react"
 import { useMemo, useState, type ReactNode } from "react"
 import { Count } from "./Count"
 import { usePlan, type KeyResult, type Objective } from "./data"
+import { pageIdOf } from "./pageId"
 import { num, pct, points, signed, tenth, withUnit } from "./format"
 import { hold, leaders, openTotal, pace, rank } from "./moves"
 import { zonedNow, parseNumber, quarterElapsed, rollup, type Rollup } from "./rollup"
@@ -13,10 +15,19 @@ export function App() {
   const shell = (children: ReactNode) => <main className="moves" data-theme={theme}>{children}</main>
   if (at.status === "loading") return shell(<p className="quiet">Reading this objective…</p>)
   if (at.status === "error") return shell(<p className="problem" role="alert">Notion did not say which page this is. {at.error.message}</p>)
-  if (at.value.type !== "page") return shell(<p className="quiet">Open an objective to see what moves it.</p>)
+  if (at.type !== "page") return shell(<p className="quiet">Open an objective to see what moves it.</p>)
+  return shell(<ContainingObjective page={at.page} />)
+}
+
+/** Reads the containing page once to learn its id; the rows themselves come from the bound data sources. */
+function ContainingObjective({ page }: { page: NotionPage }) {
+  const here = usePage(page)
+  if (here.status === "loading") return <p className="quiet">Reading this objective…</p>
+  if (here.status === "error") return <p className="problem" role="alert">This page could not be read from Notion. {here.error.message}</p>
+  const pageKey = pageIdOf(here)
+  if (!pageKey) return <p className="quiet">This page is not in the Objectives database, so there is nothing to add up.</p>
   // One layout instance serves every row, so nothing may survive a change of page.
-  const pageKey = at.value.page.getKey()
-  return shell(<ObjectiveModule key={pageKey} pageKey={pageKey} />)
+  return <ObjectiveModule key={pageKey} pageKey={pageKey} />
 }
 
 function ObjectiveModule({ pageKey }: { pageKey: string }) {
