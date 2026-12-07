@@ -19,8 +19,8 @@ function Block() {
 function NotApproved() {
   return (
     <p className="state" role="alert">
-      Notion has not approved reading this page. In a database page layout Notion does not ask for that approval yet,
-      so add the block to the task page itself instead: type /waterfall-slip in the page.
+      Notion has not approved reading this page. Approve the block's "Access all pages" request (once per person), or
+      add the block to the task page itself: type /waterfall-slip in the page and approve it there.
     </p>
   )
 }

@@ -18,6 +18,8 @@ worker.customBlock("what-moves-this-objective", {
   grants: [
     // containing_page: the module reads its own page once, to learn which objective it is on.
     { action: "page.read", resource: ["containing_page", "data_source:objectives", "data_source:keyResults", "data_source:checkins"] },
+    // Page layouts never offer the containing_page approval. "Access all pages", approved once per user, covers every row.
+    { action: "page.read", resource: "workspace" },
     { action: "page.update", resource: ["data_source:keyResults"] },
     { action: "page.insert", resource: ["data_source:checkins"] },
   ],

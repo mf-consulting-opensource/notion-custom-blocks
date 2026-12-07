@@ -24,7 +24,7 @@ layout. Your data stays in plain Notion databases, so agents, automations and ot
 | [Documents](blocks/documents/) | Invoices and contracts with a live paper preview and PDF export. | Page block |
 | [Wick](blocks/arcade/) | A one-button flying game whose high scores are saved to Notion. | Page block |
 
-**Experimental:** What moves this objective and the If this slips module are built for a database page layout, but in the custom blocks beta Notion doesn't yet offer layout instances the approval to read the page they sit on, so there they show a "not approved" message. Until that changes, add them to each row's page (or the database's page template) and approve once per page; the Gates view is not affected.
+**Experimental:** What moves this objective and the If this slips module are built for a database page layout. In the custom blocks beta a layout instance is never offered the approval to read the page it sits on, so these two also request "Access all pages" (`page.read` on `workspace`): each user approves it once, and the module then works on every row. The Gates view is not affected.
 
 <table>
 <tr>

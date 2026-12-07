@@ -26,10 +26,7 @@ OBJECTIVES_DATA_SOURCE_ID=<id> KEY_RESULTS_DATA_SOURCE_ID=<id> CHECKINS_DATA_SOU
 
 Then open an objective, customize its page layout and add the **What moves this objective** module.
 
-**Known issue (custom blocks beta, December 2026):** in a database page layout Notion never asks viewers to approve
-the module's read of its own page, so it shows "Notion has not approved reading this page". Until that changes, add the
-block to each objective page instead (`/what-moves-this-objective`, or the database's page template) and approve it
-once per page. Details in `AGENTS.md`.
+**Experimental (custom blocks beta, December 2026):** in a database page layout Notion never offers the approval to read the page the module sits on (`containing_page`). So it also requests **Access all pages** (`page.read` on `workspace`): each user approves it once on any row, and it then works on every row. Without that approval it shows "Notion has not approved reading this page"; adding the block to a row page (`/what-moves-this-objective`) and approving it there also works. Details in `AGENTS.md`.
 
  Other commands:
 `npm test`, `npm run check`, `npm run verify` (compares Notion's formulas with the module's figures).

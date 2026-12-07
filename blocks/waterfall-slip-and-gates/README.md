@@ -33,7 +33,4 @@ npm run preview                                  # local preview with sample dat
 Then add **Gates** as a custom view on Tasks (`+` next to the view tabs, **Custom**), and **If this slips**
 to the task page layout (**Customize layout**, **Custom blocks**, **Apply to all pages**).
 
-**Known issue (custom blocks beta, December 2026):** in a database page layout Notion never asks viewers to approve
-If this slips' read of its own page, so it shows "Notion has not approved reading this page". Until that changes, add
-the block to each task page instead (`/waterfall-slip`, or the database's page template) and approve it once per page.
-Gates is not affected. Details in `AGENTS.md`.
+**Experimental (custom blocks beta, December 2026):** in a database page layout Notion never offers the approval to read the page If this slips sits on (`containing_page`). So it also requests **Access all pages** (`page.read` on `workspace`): each user approves it once on any row, and it then works on every row. Without that approval it shows "Notion has not approved reading this page"; adding the block to a row page (`/waterfall-slip`) and approving it there also works. Gates is not affected. Details in `AGENTS.md`.

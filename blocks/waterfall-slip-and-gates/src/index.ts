@@ -50,6 +50,8 @@ worker.customBlock("waterfall-slip", {
   dataSources: { tasks, changes },
   grants: [
     { action: "page.read", resource: ["containing_page", "data_source:tasks", "data_source:changes"] },
+    // Page layouts never offer the containing_page approval. "Access all pages", approved once per user, covers every row.
+    { action: "page.read", resource: "workspace" },
     { action: "page.update", resource: ["data_source:tasks", "data_source:changes"] },
     { action: "page.insert", resource: "data_source:changes" },
   ],

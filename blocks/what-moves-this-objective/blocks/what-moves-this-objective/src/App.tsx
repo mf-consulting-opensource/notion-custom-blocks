@@ -26,8 +26,8 @@ export function App() {
 function NotApproved() {
   return (
     <p className="problem" role="alert">
-      Notion has not approved reading this page. In a database page layout Notion does not ask for that approval yet, so
-      add the block to the objective page itself instead: type /what-moves-this-objective in the page.
+      Notion has not approved reading this page. Approve the block's "Access all pages" request (once per person), or
+      add the block to the objective page itself: type /what-moves-this-objective in the page and approve it there.
     </p>
   )
 }
