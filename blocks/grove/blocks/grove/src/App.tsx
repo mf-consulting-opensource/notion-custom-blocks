@@ -1,3 +1,4 @@
+import { NotionDataSource } from "@notionhq/custom-blocks/data-sources"
 import { openPage } from "@notionhq/custom-blocks/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { addDays, localDay, dayMonth, weekday } from "./dates.ts"
@@ -246,7 +247,7 @@ export function App() {
             <p className="what">{planted.name}</p>
             <div className="do">
               <button type="button" className="main" onClick={() => setPlanted(null)}>Back to today</button>
-              <button type="button" onClick={() => { const p = grove.trees.find((t) => t.key === planted.key)?.page; if (p) void openPage(p, { mode: "side_peek" }) }}>Open its row</button>
+              <button type="button" onClick={() => { const p = grove.trees.find((t) => t.key === planted.key)?.page; if (p) void openPage(NotionDataSource.fromKey("grove").page(p), { mode: "side_peek" }) }}>Open its row</button>
             </div>
           </div>
         </Words>
@@ -293,7 +294,7 @@ export function App() {
               sound.current!.drops()
               void attempt(() => grove.water(tree, today))
             }}>{tree.wateredOn === today ? "Watered today" : "Water"}</button>
-            <button type="button" disabled={!tree.page} onClick={() => tree.page && void openPage(tree.page, { mode: "side_peek" })}>Open row</button>
+            <button type="button" disabled={!tree.page} onClick={() => tree.page && void openPage(NotionDataSource.fromKey("grove").page(tree.page), { mode: "side_peek" })}>Open row</button>
           </div>
         </div>
       )}

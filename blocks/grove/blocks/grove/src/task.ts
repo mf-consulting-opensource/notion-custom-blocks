@@ -1,6 +1,7 @@
 // A task as the block sees it, and every change it can make. Each change is a plain
 // patch with absolute values, so retrying one that may already have landed is harmless.
-import type { NotionPageData, NotionPagePropertyInputMap } from "@notionhq/custom-blocks/pages"
+import type { NotionRichTextItem } from "@notionhq/custom-blocks"
+import type { NotionPageData, NotionPagePropertyWrites } from "@notionhq/custom-blocks/pages"
 import { localDateTime, localDay, localTime, readDateTime, ZONE } from "./dates.ts"
 import { bankedMinutes, pause, resume, settle, start, type Session, type SessionState } from "./session.ts"
 
@@ -18,11 +19,9 @@ export type Task = {
 }
 export type Patch = Partial<Pick<Task, "status" | "focusedMinutes" | "completed" | "session">>
 
-// Rows from a query carry plain_text; a page just created may echo only the text we sent.
-const plain = (items: readonly { plain_text?: string; text?: { content: string } | null }[]) =>
-  items.map((t) => t.plain_text ?? t.text?.content ?? "").join("")
+const plain = (items: NotionRichTextItem[] | null) => items?.map((t) => t.plainText ?? "").join("") ?? ""
 
-export function fromPage(data: NotionPageData): Task {
+export function fromPage(pageId: string, data: Pick<NotionPageData, "getPropertyByKey">): Task {
   const p = (key: string) => data.getPropertyByKey(key)
   const num = (key: string) => {
     const v = p(key)
@@ -42,10 +41,10 @@ export function fromPage(data: NotionPageData): Task {
   // A half-filled session (someone edited the row) is treated as no session rather than a wrong time.
   const valid = state !== null && minutes !== null && minutes > 0 && (state !== "Running" || startedMs !== null)
   return {
-    key: data.pageKey,
+    key: pageId,
     title: (title?.type === "title" ? plain(title.title) : "") || "Untitled",
     area: select("area"),
-    note: note?.type === "rich_text" ? plain(note.rich_text) : "",
+    note: note?.type === "rich_text" ? plain(note.richText) : "",
     order: num("order") ?? Number.MAX_SAFE_INTEGER,
     status: (select("status") as Status | null) ?? "Not started",
     focusedMinutes: num("focusedMinutes") ?? 0,
@@ -77,14 +76,14 @@ export const changes = {
   reopen: (_t: Task): Patch => ({ status: "Not started", completed: null }),
 }
 
-export function toProperties(patch: Patch): NotionPagePropertyInputMap {
-  const out: NotionPagePropertyInputMap = {}
+export function toProperties(patch: Patch): NotionPagePropertyWrites {
+  const out: NotionPagePropertyWrites = {}
   if (patch.status) out.status = { type: "status", status: { name: patch.status } }
   if (patch.focusedMinutes !== undefined) out.focusedMinutes = { type: "number", number: patch.focusedMinutes }
   if (patch.completed !== undefined) {
     out.completedAt = {
       type: "date",
-      date: patch.completed && { start: `${patch.completed.day}T${patch.completed.time}:00`, time_zone: ZONE },
+      date: patch.completed && { start: `${patch.completed.day}T${patch.completed.time}:00`, timeZone: ZONE },
     }
   }
   if (patch.session !== undefined) {

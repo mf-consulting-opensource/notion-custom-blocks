@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { addDays, localDay, daysBetween } from "../src/dates.ts"
-import { dayMinutes, growthNow, plantKey, seedFrom, speciesFor, streak, treeFor, unique, water, type Tree } from "../src/grove.ts"
+import { dayMinutes, growthNow, plantKey, seedFrom, speciesFor, streak, treeFor, treeFromPage, treeProperties, unique, water, type Tree } from "../src/grove.ts"
 import { pause, start } from "../src/session.ts"
 import type { Task } from "../src/task.ts"
 
@@ -120,4 +120,19 @@ test("watering counts once a day", () => {
   assert.equal(once.waterings, 1)
   assert.equal(water(once, "2026-12-04").waterings, 1)
   assert.equal(water(once, "2026-12-05").waterings, 2)
+})
+
+test("a tree with a restricted relation and plant key still renders from its row ID", () => {
+  const tree = treeFromPage("row-id", {
+    getPropertyByKey: (key) => {
+      if (key === "planted") return { id: key, type: "date", date: { start: "2026-12-04" } }
+      if (key === "task") return { id: key, type: "relation", restricted: true, relation: null }
+      if (key === "key") return { id: key, type: "rich_text", restricted: true, richText: null }
+      return null
+    },
+  })
+  assert.ok(tree)
+  assert.deepEqual([tree.key, tree.page, tree.task], ["row-id", "row-id", null])
+  const write = treeProperties(treeFor(task(), [], T0, true))
+  assert.deepEqual(write.key, { type: "rich_text", richText: [{ text: { content: plantKey(task().key, "2026-12-04") } }] })
 })
