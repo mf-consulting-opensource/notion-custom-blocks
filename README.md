@@ -1,8 +1,9 @@
 # Notion custom blocks
 
-Twelve Notion custom blocks you can copy, adapt and deploy to your own workspace: a task manager where focused work grows
+Thirteen Notion custom blocks you can copy, adapt and deploy to your own workspace: a task manager where focused work grows
 into trees, a calm start page for the day, OKRs you can drag, a waterfall plan that shows what slips, a social media
-scheduler, invoices and contracts, a small arcade game, and a 1993-style shooter.
+scheduler, invoices and contracts, a small arcade game, a 1993-style shooter, and the shortest
+round trip for each driver.
 
 **What custom blocks are.** A custom block is your own web app living inside Notion: a React front end packaged and
 deployed by a Notion Worker, which reads and writes ordinary Notion databases in the viewer's browser and respects their
@@ -25,6 +26,7 @@ layout. Your data stays in plain Notion databases, so agents, automations and ot
 | [Documents](blocks/documents/) | Invoices and contracts with a live paper preview and PDF export. | Page block |
 | [Wick](blocks/arcade/) | A one-button flying game whose high scores are saved to Notion. | Page block |
 | [BACKLOG](blocks/backlog/) | Yes, it runs: a 1993-style shooter in an office basement, with best times saved to Notion. | Custom page |
+| [Round trips](blocks/round-trips/) | The shortest round trip per driver from a Drivers and a Stops database, labelled exact or approximate. | Page block |
 
 **Experimental:** What moves this objective and the If this slips module are built for a database page layout. In the custom blocks beta a layout instance is never offered the approval to read the page it sits on, so these two also request "Access all pages" (`page.read` on `workspace`): each user approves it once, and the module then works on every row. The Gates view is not affected.
 
@@ -52,6 +54,10 @@ layout. Your data stays in plain Notion databases, so agents, automations and ot
 <tr>
 <td><a href="blocks/arcade/"><img src="docs/screenshots/arcade.png" alt="Wick in flight between lanterns"></a><br><b>Wick</b></td>
 <td><a href="blocks/backlog/"><img src="docs/screenshots/backlog.png" alt="BACKLOG: the first corridor, with a sticky note at the end"></a><br><b>BACKLOG</b></td>
+</tr>
+<tr>
+<td><a href="blocks/round-trips/"><img src="docs/screenshots/round-trips.png" alt="Round trips: three drivers' tours, two exact and one approximate"></a><br><b>Round trips</b></td>
+<td></td>
 </tr>
 </table>
 

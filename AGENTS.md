@@ -1,6 +1,6 @@
 # For AI agents
 
-This repo holds twelve independent Notion custom blocks, one per folder under `blocks/`. There is no root package.
+This repo holds thirteen independent Notion custom blocks, one per folder under `blocks/`. There is no root package.
 
 1. Pick the block the user wants (the table in `README.md` lists them).
 2. Read that folder's `AGENTS.md` end to end before changing anything. It lists the databases and properties the block
