@@ -62,7 +62,7 @@ Rules worth knowing:
 - All declared properties are required for the page to load. To drop one, remove it from the manifest and from the code that reads it (`blocks/daylight/src/task.ts`, `focus.ts`), then run `npm run check`.
 - **Option names live in the code.** Daylight writes the status names `Done` and `Not started`. Setup adds missing `Session` options. Notion's API cannot add status options: if the user's Status uses other names, add these in Notion or change the strings in `blocks/daylight/src/task.ts` and `tasks.ts`.
 - **Place and time zone** are in `blocks/daylight/src/config.ts`: `PLACE` (label, latitude, longitude) for the weather, and `ZONE` (an IANA name, default `Europe/Berlin`) for the clock, the greeting, what counts as "today" and the times written to Notion. Every viewer sees that zone. Change them, then deploy again.
-- **Pictures.** The landscape pictures are not in the repo. Without them each scene shows its gradient (credit line "gradient"). To add them, see "Landscape pictures" below.
+- **Pictures.** Eight landscape pictures are included and bundled with the block. To use your own, see "Landscape pictures" below.
 - **Grants** (shown to each viewer in Notion's access review): read and edit pages in Tasks; read, add and edit pages in Focus; the viewer's own profile (for the first name in the greeting); and network access to `https://api.open-meteo.com` (weather). Daylight cannot add tasks.
 
 ## Setup and deploy, step by step
@@ -79,7 +79,6 @@ Steps, from this folder:
 ```bash
 npm ci
 npm test && npm run check                       # optional: unit tests and types
-GEMINI_API_KEY=<key> npm run scenes             # optional: the landscape pictures (see below)
 ntn workers deploy --name daylight              # first deploy; later deploys: ntn workers deploy
 NOTION_PARENT_PAGE_ID=<page id> npm run setup   # new Tasks and Focus databases on that page
 # or: TASKS_DATA_SOURCE_ID=<id> NOTION_PARENT_PAGE_ID=<page id> npm run setup   # reuse Tasks, new Focus
@@ -106,20 +105,11 @@ Open the printed dev shell URL. The sample data is local; nothing reaches Notion
 
 ## Landscape pictures
 
-The eight scenes are listed in `blocks/daylight/scenes/scenes.json` (key, title, accent colour, gradient). The pictures are generated with Google's Gemini image model using the user's own API key, and are not part of the repo (`blocks/daylight/scenes/*.webp` is git-ignored).
+The eight scenes are listed in `blocks/daylight/scenes/scenes.json` (key, title, accent colour, gradient), with their pictures next to it as `<key>-2560.webp` and `<key>-1280.webp`. They were generated with Google's Gemini image model and are part of the repo under its MIT licence; the prompts are in `blocks/daylight/scenes/PROMPTS.md`.
 
-```bash
-GEMINI_API_KEY=<key> npm run scenes                  # every scene without pictures yet
-GEMINI_API_KEY=<key> npm run scenes -- alpine-lake   # only these scenes, regenerated
-GEMINI_API_KEY=<key> npm run scenes -- --force       # all scenes, regenerated
-```
-
-- Needs `cwebp` on the PATH for the WebP conversion (macOS `brew install webp`, Debian/Ubuntu `apt install webp`).
-- Writes `<key>-2560.webp` and `<key>-1280.webp` per scene into `blocks/daylight/scenes/`. The build picks up whatever is there; a scene without pictures keeps its gradient.
-- The prompts are in `scripts/scene-prompts.json`, plus a shared style line in `scripts/scenes.mjs`. To add a scene, add it to both `scenes.json` and `scene-prompts.json`.
-- `GEMINI_IMAGE_MODEL` picks another image model, `IMAGE_SIZE` (`1K`, `2K`, `4K`, default `4K`) the size asked for. The key is read from the environment only. Generating costs money on the user's Google account; ask before running it.
-- Look at every picture before deploying. The page's text sits on the lower left and the column on the right, so busy detail there reads badly; generate that scene again.
-- After generating, deploy again (`ntn workers deploy`): the pictures are bundled with the block.
+- To replace a picture, overwrite its two WebP files and deploy again (`ntn workers deploy`): the pictures are bundled with the block.
+- To add a scene, add it to `scenes.json` and add its two files. A scene without pictures shows its gradient.
+- The page's text sits on the lower left and the column on the right, so busy detail there reads badly.
 
 ## Known limits
 
@@ -135,7 +125,6 @@ GEMINI_API_KEY=<key> npm run scenes -- --force       # all scenes, regenerated
 
 - `src/index.ts`: the Worker and the block declaration (key and slash command `daylight`, grants).
 - `src/manifest.ts`: the properties of both databases.
-- `blocks/daylight/`: the React page. `src/config.ts` (place and time zone), `src/day.ts` (greeting, Today and This week), `src/task.ts` and `tasks.ts` (Tasks rows and saving), `src/focus.ts` and `focusStore.ts` (the Focus row), `src/weather.ts` and `useWeather.ts` (Open-Meteo and its cache), `src/scenes.ts` and `pick.ts` (the scene of the day), `scenes/scenes.json`.
+- `blocks/daylight/`: the React page. `src/config.ts` (place and time zone), `src/day.ts` (greeting, Today and This week), `src/task.ts` and `tasks.ts` (Tasks rows and saving), `src/focus.ts` and `focusStore.ts` (the Focus row), `src/weather.ts` and `useWeather.ts` (Open-Meteo and its cache), `src/scenes.ts` and `pick.ts` (the scene of the day), `scenes/` (the pictures, `scenes.json` and `PROMPTS.md`).
 - `scripts/setup.mjs`, `scripts/seed.mjs`, `scripts/seed-week.mjs`, `scripts/focus-schema.mjs`, `scripts/sample.mjs`: setup, sample rows in Notion, sample rows for the dev shell.
-- `scripts/scenes.mjs`, `scripts/scene-prompts.json`: the picture generator.
 - `scripts/tasks-schema.mjs`, `scripts/notion.mjs`, `scripts/seed-tasks.mjs`: shared with the Today, Energy and Grove folders, identical there.

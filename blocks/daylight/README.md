@@ -8,16 +8,9 @@ A calm start page for the day, as a full Notion page. A large landscape, the tim
 - **Needs:** the Tasks database (13 properties, shared with Today, Energy and Grove) and a Focus database (5 properties, one row per day, one-way relation to Tasks).
 - **Weather** comes from [Open-Meteo](https://open-meteo.com) (no key) for one fixed place. Set it, and the time zone, in [`blocks/daylight/src/config.ts`](blocks/daylight/src/config.ts). The default is Berlin.
 
-## The landscape pictures are not included
+## The landscape pictures
 
-The pictures are generated with Google's Gemini image model, using your own API key. They are not in this repo. Without them every scene shows a soft gradient in its colours instead, and the credit line at the bottom says "gradient"; everything else works the same. To make your own:
-
-```bash
-GEMINI_API_KEY=<your key> npm run scenes    # needs cwebp (macOS: brew install webp)
-ntn workers deploy                          # the pictures are bundled with the block
-```
-
-This writes two WebP files per scene into `blocks/daylight/scenes/` (git-ignored). The prompts are in `scripts/scene-prompts.json`; the names and gradient colours in `blocks/daylight/scenes/scenes.json`. Look at each picture before you deploy; generate one again with `npm run scenes -- <scene>`. The screenshot above uses a generated picture.
+Eight landscape pictures generated with Google's Gemini image model are included in `blocks/daylight/scenes/` and bundled with the block; a different one shows each day. The prompts used to make them are in [`blocks/daylight/scenes/PROMPTS.md`](blocks/daylight/scenes/PROMPTS.md).
 
 ## Set it up
 

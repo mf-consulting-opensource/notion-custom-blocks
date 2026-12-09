@@ -8,5 +8,3 @@ workers.*.json
 .env.*
 .dev-shell/
 data/
-# Generated with your own Gemini key (npm run scenes); not part of the repo.
-blocks/daylight/scenes/*.webp

@@ -101,8 +101,6 @@ Objectives, Key results and Check-ins; Waterfall and If this slips + Gates share
   your own publisher through a Worker.
 - Documents' PDF export runs as a small script on your computer (`npm run exporter`), because a block can't create
   files itself.
-- Daylight's landscape pictures are not in this repo. They are generated with Google's Gemini image model using your
-  own API key (`npm run scenes`); without them each scene shows a gradient.
 
 ## Licence
 
