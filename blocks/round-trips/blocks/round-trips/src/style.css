@@ -1,0 +1,67 @@
+:root { color-scheme: light dark; }
+html, body { margin: 0; background: transparent; }
+* { box-sizing: border-box; }
+
+.routes {
+  --fg: #1f1f1d; --muted: #5f5e5a; --line: #e3e2de; --card: #ffffff; --soft: #f6f5f2;
+  --exact: #1d7a4a; --exact-bg: #e3f3ea; --approx: #a35b00; --approx-bg: #fbeedb;
+  --h0: #0b7f86; --h1: #c4540a; --h2: #6b45b8; --h3: #2a62c9;
+  font: 15px/1.45 ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  color: var(--fg); padding: 4px 2px 8px;
+}
+.routes[data-theme="dark"] {
+  --fg: #ecebe8; --muted: #a9a8a3; --line: #3a3936; --card: #252523; --soft: #2d2d2a;
+  --exact: #6fd39b; --exact-bg: #1d3a2a; --approx: #f2b05e; --approx-bg: #3d2d16;
+  --h0: #46c2c8; --h1: #f08a45; --h2: #a98af0; --h3: #6f9cf2;
+}
+
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+h1 { font-size: 24px; line-height: 1.2; margin: 0 0 2px; letter-spacing: -0.01em; }
+.sub { margin: 0; color: var(--muted); }
+.meta { display: flex; align-items: center; gap: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+button {
+  font: inherit; color: var(--fg); background: var(--soft); border: 1px solid var(--line); border-radius: 6px;
+  padding: 5px 12px; cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--muted); }
+button:disabled { opacity: 0.55; cursor: default; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; }
+.card { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--hue); border-radius: 10px; padding: 14px 14px 10px; min-width: 0; }
+.hue-0 { --hue: var(--h0); } .hue-1 { --hue: var(--h1); } .hue-2 { --hue: var(--h2); } .hue-3 { --hue: var(--h3); }
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+h3 { margin: 0; font-size: 18px; line-height: 1.25; }
+.depot { margin: 1px 0 0; color: var(--muted); }
+.total { font-size: 26px; font-weight: 700; color: var(--hue); white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.1; }
+
+.label { display: flex; align-items: center; gap: 8px; margin: 10px 0 8px; color: var(--muted); flex-wrap: wrap; }
+.chip { font-weight: 700; border-radius: 999px; padding: 1px 10px; font-size: 14px; }
+.label.exact .chip { color: var(--exact); background: var(--exact-bg); }
+.label.approximate .chip { color: var(--approx); background: var(--approx-bg); }
+
+.map { display: block; width: 100%; height: auto; background: var(--soft); border-radius: 8px; margin-bottom: 8px; }
+.route { fill: none; stroke: var(--hue); stroke-width: 2.5; stroke-linejoin: round; opacity: 0.9; }
+.stop { fill: var(--card); stroke: var(--hue); stroke-width: 2; }
+.stop-n { font-size: 11px; font-weight: 700; text-anchor: middle; fill: var(--fg); }
+.depot-mark { fill: var(--hue); }
+.depot-n { font-size: 11px; font-weight: 800; text-anchor: middle; fill: var(--card); }
+
+.legs { list-style: none; margin: 0; padding: 0; }
+.leg { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: baseline; padding: 3px 0; border-top: 1px solid var(--line); }
+.leg:first-child { border-top: 0; }
+.num { font-weight: 700; color: var(--hue); text-align: center; font-variant-numeric: tabular-nums; }
+.nm { overflow-wrap: anywhere; }
+.d { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.depot-leg .nm { color: var(--muted); }
+
+.notrouted { margin-top: 14px; border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; }
+.notrouted h2 { font-size: 16px; margin: 0 0 4px; }
+.notrouted ul { margin: 0; padding: 0; list-style: none; }
+.notrouted li { display: flex; gap: 10px; flex-wrap: wrap; padding: 3px 0; }
+.nr-name { font-weight: 600; }
+.nr-why { color: var(--muted); }
+
+.honest { color: var(--muted); margin: 12px 0 0; }
+.honest strong { color: var(--fg); }
+.alert { color: var(--approx); background: var(--approx-bg); padding: 8px 12px; border-radius: 8px; }
+.plain { color: var(--muted); }

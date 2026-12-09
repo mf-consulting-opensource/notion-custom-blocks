@@ -1,0 +1,44 @@
+{
+  "name": "Drivers",
+  "schema": {
+    "name": {
+      "name": "Name",
+      "type": "title"
+    },
+    "depot": {
+      "name": "Depot",
+      "type": "rich_text"
+    },
+    "depotLat": {
+      "name": "Depot latitude",
+      "type": "number"
+    },
+    "depotLng": {
+      "name": "Depot longitude",
+      "type": "number"
+    }
+  },
+  "rows": [
+    {
+      "id": "00000000-0000-4000-8000-0000000000d1",
+      "name": "Ilka Morrow",
+      "depot": "Kreuzberg bakehouse",
+      "depotLat": 52.4975,
+      "depotLng": 13.418
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000d2",
+      "name": "Tomasz Brenner",
+      "depot": "Prenzlauer Berg depot",
+      "depotLat": 52.54,
+      "depotLng": 13.413
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000d3",
+      "name": "Wren Adebayo",
+      "depot": "Charlottenburg depot",
+      "depotLat": 52.505,
+      "depotLng": 13.305
+    }
+  ]
+}
