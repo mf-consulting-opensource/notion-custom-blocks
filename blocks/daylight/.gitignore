@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+workers.json
+workers.*.json
+.notion-ids.json
+.env
+.env.*
+.dev-shell/
+data/
+# Generated with your own Gemini key (npm run scenes); not part of the repo.
+blocks/daylight/scenes/*.webp

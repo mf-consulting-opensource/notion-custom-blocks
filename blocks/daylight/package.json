@@ -1,0 +1,36 @@
+{
+  "name": "daylight",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "test": "TZ=Europe/Berlin node --test blocks/daylight/test/*.test.ts",
+    "check": "tsc --noEmit && tsc -p blocks/daylight/tsconfig.json --noEmit",
+    "build:block": "cd blocks/daylight && vite build",
+    "setup": "node scripts/setup.mjs",
+    "seed": "node scripts/seed.mjs",
+    "dev": "node scripts/sample.mjs && ntn workers customblocks dev",
+    "scenes": "node scripts/scenes.mjs"
+  },
+  "engines": {
+    "node": ">=22.23.4",
+    "npm": ">=10.9.9"
+  },
+  "devDependencies": {
+    "@fontsource-variable/outfit": "^5.3.1",
+    "@notionhq/custom-blocks": "0.10.0",
+    "@notionhq/custom-blocks-dev-shell": "^0.6.0",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4"
+  },
+  "dependencies": {
+    "@notionhq/workers": "0.9.13"
+  }
+}
