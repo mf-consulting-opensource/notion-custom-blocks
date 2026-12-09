@@ -1,8 +1,8 @@
 # Notion custom blocks
 
-Ten Notion custom blocks you can copy, adapt and deploy to your own workspace: a task manager where focused work grows
-into trees, OKRs you can drag, a waterfall plan that shows what slips, a social media scheduler, invoices and contracts,
-and a small arcade game.
+Eleven Notion custom blocks you can copy, adapt and deploy to your own workspace: a task manager where focused work grows
+into trees, a calm start page for the day, OKRs you can drag, a waterfall plan that shows what slips, a social media
+scheduler, invoices and contracts, and a small arcade game.
 
 **What custom blocks are.** A custom block is your own web app living inside Notion: a React front end packaged and
 deployed by a Notion Worker, which reads and writes ordinary Notion databases in the viewer's browser and respects their
@@ -16,6 +16,7 @@ layout. Your data stays in plain Notion databases, so agents, automations and ot
 | [Today](blocks/today/) | A calm daily task list with a focus timer saved on the task row. | Page block |
 | [Energy](blocks/energy/) | Today's tasks laid under the energy curve of a day; drag to re-plan. | Database view |
 | [Grove](blocks/grove/) | Focused work grows into trees; finished tasks plant a grove with a streak. | Custom page |
+| [Daylight](blocks/daylight/) | A calm start page: a landscape, the time, the weather, today's focus and the week's tasks. | Custom page |
 | [OKR visualiser](blocks/okr-visualiser/) | Objectives as tanks of key results; drag a key result and save a check-in. | Page block |
 | [What moves this objective](blocks/what-moves-this-objective/) | On every objective: which key result to push, and pace through the quarter. | Layout module (experimental) |
 | [Waterfall](blocks/waterfall/) | A Gantt plan with dependencies; slip a task and see everything that moves before you apply it. | Page block |
@@ -29,23 +30,27 @@ layout. Your data stays in plain Notion databases, so agents, automations and ot
 <table>
 <tr>
 <td width="50%"><a href="blocks/grove/"><img src="docs/screenshots/grove.jpg" alt="Grove: today's tasks over a grove at dusk"></a><br><b>Grove</b></td>
-<td width="50%"><a href="blocks/today/"><img src="docs/screenshots/today.png" alt="Today: the day's tasks with one done"></a><br><b>Today</b></td>
+<td width="50%"><a href="blocks/daylight/"><img src="docs/screenshots/daylight.jpg" alt="Daylight: the time, today's focus and the task column over a landscape"></a><br><b>Daylight</b></td>
 </tr>
 <tr>
+<td><a href="blocks/today/"><img src="docs/screenshots/today.png" alt="Today: the day's tasks with one done"></a><br><b>Today</b></td>
 <td><a href="blocks/energy/"><img src="docs/screenshots/energy.png" alt="Energy: tasks under the day's energy curve"></a><br><b>Energy</b></td>
+</tr>
+<tr>
 <td><a href="blocks/okr-visualiser/"><img src="docs/screenshots/okr-visualiser.png" alt="OKR visualiser: one objective open with its check-ins"></a><br><b>OKR visualiser</b></td>
-</tr>
-<tr>
 <td><a href="blocks/what-moves-this-objective/"><img src="docs/screenshots/what-moves-this-objective.jpg" alt="What moves this objective: the module on an objective's page"></a><br><b>What moves this objective</b></td>
+</tr>
+<tr>
 <td><a href="blocks/waterfall/"><img src="docs/screenshots/waterfall.jpg" alt="Waterfall: a three-day slip moving opening day"></a><br><b>Waterfall</b></td>
-</tr>
-<tr>
 <td><a href="blocks/waterfall-slip-and-gates/"><img src="docs/screenshots/waterfall-slip-and-gates.png" alt="If this slips on a task with no room"></a><br><b>If this slips + Gates</b></td>
-<td><a href="blocks/social-scheduler/"><img src="docs/screenshots/social-scheduler.png" alt="Social scheduler: a draft with the …more fold marked"></a><br><b>Social scheduler</b></td>
 </tr>
 <tr>
+<td><a href="blocks/social-scheduler/"><img src="docs/screenshots/social-scheduler.png" alt="Social scheduler: a draft with the …more fold marked"></a><br><b>Social scheduler</b></td>
 <td><a href="blocks/documents/"><img src="docs/screenshots/documents.jpg" alt="Documents: an invoice form beside its paper preview"></a><br><b>Documents</b></td>
+</tr>
+<tr>
 <td><a href="blocks/arcade/"><img src="docs/screenshots/arcade.png" alt="Wick in flight between lanterns"></a><br><b>Wick</b></td>
+<td></td>
 </tr>
 </table>
 
@@ -75,8 +80,8 @@ Then add it in Notion (slash command, custom view, page layout or custom page, d
 the access prompt once. Each block's `src/manifest.ts` (or `schema.ts`) is the single place to rename properties so the
 block fits your system.
 
-Some blocks share databases: Today, Energy and Grove use one Tasks database; the two OKR blocks share Objectives,
-Key results and Check-ins; Waterfall and If this slips + Gates share one plan.
+Some blocks share databases: Today, Energy, Grove and Daylight use one Tasks database; the two OKR blocks share
+Objectives, Key results and Check-ins; Waterfall and If this slips + Gates share one plan.
 
 ## Requirements
 

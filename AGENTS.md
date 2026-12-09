@@ -1,6 +1,6 @@
 # For AI agents
 
-This repo holds ten independent Notion custom blocks, one per folder under `blocks/`. There is no root package.
+This repo holds eleven independent Notion custom blocks, one per folder under `blocks/`. There is no root package.
 
 1. Pick the block the user wants (the table in `README.md` lists them).
 2. Read that folder's `AGENTS.md` end to end before changing anything. It lists the databases and properties the block
@@ -9,5 +9,5 @@ This repo holds ten independent Notion custom blocks, one per folder under `bloc
    creating duplicates, and add only the properties that are missing.
 4. Work from inside the block's folder (`npm ci`, `npm test`, `ntn workers deploy`, `npm run setup`).
 
-Shared databases: Today, Energy and Grove use the same Tasks database; OKR visualiser and What moves this objective
-share Objectives, Key results and Check-ins; Waterfall and If this slips + Gates share Tasks and Plan Changes.
+Shared databases: Today, Energy, Grove and Daylight use the same Tasks database; OKR visualiser and What moves this
+objective share Objectives, Key results and Check-ins; Waterfall and If this slips + Gates share Tasks and Plan Changes.

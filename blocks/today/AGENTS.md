@@ -14,7 +14,7 @@ It needs one database, **Tasks**. The Energy and Grove blocks in this repo use t
 
 ### Tasks (one row per task)
 
-This is the shared Tasks schema of the Today, Energy and Grove blocks. Today needs the 13 properties marked "yes". `Energy` is used only by the Energy block; setup creates it on a new database so Energy works later, but Today does not need it on an existing one.
+This is the shared Tasks schema of the Today, Energy, Grove and Daylight blocks. Today needs the 13 properties marked "yes". `Energy` is used only by the Energy block; setup creates it on a new database so Energy works later, but Today does not need it on an existing one.
 
 | Key in `src/manifest.ts` | Property name | Type | Options | Today needs it | Today reads | Today writes |
 |---|---|---|---|---|---|---|
@@ -104,4 +104,4 @@ Open the printed dev shell URL. The sample data is local; nothing reaches Notion
 - `src/manifest.ts`: the properties the block needs.
 - `blocks/today/`: the React block. `src/task.ts` maps rows to tasks and back, `src/session.ts` is the timer, `src/store.ts` queries and saves.
 - `scripts/setup.mjs`, `scripts/seed.mjs`, `scripts/sample.mjs`: setup, sample rows in Notion, sample rows for the dev shell.
-- `scripts/tasks-schema.mjs`, `scripts/notion.mjs`, `scripts/seed-tasks.mjs`: shared with the Energy and Grove folders, identical there.
+- `scripts/tasks-schema.mjs`, `scripts/notion.mjs`, `scripts/seed-tasks.mjs`: shared with the Energy, Grove and Daylight folders, identical there.

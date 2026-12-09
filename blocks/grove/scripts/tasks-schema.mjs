@@ -1,6 +1,6 @@
-// The one Tasks database shared by the Today, Energy and Grove blocks.
-// This file is identical in all three block folders. It lists every Tasks property any of
-// the three uses, with the Notion settings setup gives a property it creates.
+// The one Tasks database shared by the Today, Energy, Grove and Daylight blocks.
+// This file is identical in all four block folders. It lists every Tasks property any of
+// the four uses, with the Notion settings setup gives a property it creates.
 // The names here are defaults: if src/manifest.ts names a property differently, setup uses
 // the manifest's name. Keys match the keys in src/manifest.ts.
 

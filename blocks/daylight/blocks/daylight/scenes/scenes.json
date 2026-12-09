@@ -1,0 +1,10 @@
+[
+  {"key": "fjord-first-light", "title": "Fjord at first light", "accent": "#f3c9a5", "fallback": ["#9da9b9", "#474c52"]},
+  {"key": "alpine-lake", "title": "Alpine lake", "accent": "#a8c8ec", "fallback": ["#9fb4d2", "#314b5a"]},
+  {"key": "dune-ridge", "title": "Dune ridge at golden hour", "accent": "#f0b27a", "fallback": ["#bdc5c8", "#725741"]},
+  {"key": "beech-forest", "title": "Misty beech forest", "accent": "#e8b872", "fallback": ["#8b7965", "#53402f"]},
+  {"key": "coastal-cliffs", "title": "Coastal cliffs", "accent": "#b5d99a", "fallback": ["#ccd2dc", "#4e574c"]},
+  {"key": "rice-terraces", "title": "Terraced hills at dusk", "accent": "#f6b894", "fallback": ["#c5afa4", "#1e2010"]},
+  {"key": "frozen-lake-aurora", "title": "Frozen lake under aurora", "accent": "#86e8b6", "fallback": ["#323a3f", "#232526"]},
+  {"key": "lavender-hills", "title": "Lavender hills at sunrise", "accent": "#d2b0f0", "fallback": ["#ddd0c5", "#3c312d"]}
+]
