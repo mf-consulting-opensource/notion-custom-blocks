@@ -1,6 +1,6 @@
 // Adds the invented sample tasks to a Tasks data source, dated today. Safe to re-run:
 // a task whose title is already there is not added again, it only gets an Energy level if it has none.
-// This file is identical in the Today, Energy and Grove block folders.
+// This file is identical in the Today, Energy, Grove and Daylight block folders.
 import { allRows, api, localDay, plain, text } from "./notion.mjs"
 import { SAMPLE_TASKS } from "./tasks-schema.mjs"
 

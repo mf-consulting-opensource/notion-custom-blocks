@@ -1,5 +1,5 @@
 // Small helpers around your own `ntn` login. Every Notion call in the scripts goes through here.
-// This file is identical in the Today, Energy and Grove block folders.
+// This file is identical in the Today, Energy, Grove and Daylight block folders.
 import { execFileSync } from "node:child_process"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
