@@ -1,0 +1,153 @@
+{
+  "name": "Runs",
+  "rows": [
+    {
+      "id": "sample-run-0",
+      "player": "Ada Quill",
+      "time_s": 128.4,
+      "kills": 13,
+      "kills_total": 13,
+      "secrets": 1,
+      "secrets_total": 1,
+      "finished": true,
+      "autopilot": false,
+      "played_at": {
+        "start": "2026-12-01"
+      },
+      "run_key": "seed-0"
+    },
+    {
+      "id": "sample-run-1",
+      "player": "Bram Tansy",
+      "time_s": 141,
+      "kills": 12,
+      "kills_total": 13,
+      "secrets": 1,
+      "secrets_total": 1,
+      "finished": true,
+      "autopilot": false,
+      "played_at": {
+        "start": "2026-12-02"
+      },
+      "run_key": "seed-1"
+    },
+    {
+      "id": "sample-run-2",
+      "player": "Corin Vale",
+      "time_s": 176.9,
+      "kills": 13,
+      "kills_total": 13,
+      "secrets": 0,
+      "secrets_total": 1,
+      "finished": true,
+      "autopilot": false,
+      "played_at": {
+        "start": "2026-12-03"
+      },
+      "run_key": "seed-2"
+    },
+    {
+      "id": "sample-run-3",
+      "player": "Dot Merriweather",
+      "time_s": 203.3,
+      "kills": 11,
+      "kills_total": 13,
+      "secrets": 1,
+      "secrets_total": 1,
+      "finished": true,
+      "autopilot": false,
+      "played_at": {
+        "start": "2026-12-04"
+      },
+      "run_key": "seed-3"
+    },
+    {
+      "id": "sample-run-4",
+      "player": "Eli Fenn",
+      "time_s": 251.7,
+      "kills": 9,
+      "kills_total": 13,
+      "secrets": 0,
+      "secrets_total": 1,
+      "finished": true,
+      "autopilot": false,
+      "played_at": {
+        "start": "2026-12-05"
+      },
+      "run_key": "seed-4"
+    },
+    {
+      "id": "sample-run-5",
+      "player": "Faye Okafor",
+      "time_s": 298.2,
+      "kills": 13,
+      "kills_total": 13,
+      "secrets": 1,
+      "secrets_total": 1,
+      "finished": true,
+      "autopilot": false,
+      "played_at": {
+        "start": "2026-12-06"
+      },
+      "run_key": "seed-5"
+    },
+    {
+      "id": "sample-run-6",
+      "player": "Gus Lindqvist",
+      "time_s": 88.3,
+      "kills": 4,
+      "kills_total": 13,
+      "secrets": 0,
+      "secrets_total": 1,
+      "finished": false,
+      "autopilot": false,
+      "played_at": {
+        "start": "2026-12-07"
+      },
+      "run_key": "seed-6"
+    }
+  ],
+  "schema": {
+    "player": {
+      "name": "Player",
+      "type": "title"
+    },
+    "time_s": {
+      "name": "Time (s)",
+      "type": "number"
+    },
+    "kills": {
+      "name": "Kills",
+      "type": "number"
+    },
+    "kills_total": {
+      "name": "Kills total",
+      "type": "number"
+    },
+    "secrets": {
+      "name": "Secrets",
+      "type": "number"
+    },
+    "secrets_total": {
+      "name": "Secrets total",
+      "type": "number"
+    },
+    "finished": {
+      "name": "Finished",
+      "type": "checkbox"
+    },
+    "autopilot": {
+      "name": "Autopilot",
+      "type": "checkbox"
+    },
+    "played_at": {
+      "name": "Played at",
+      "type": "date"
+    },
+    "run_key": {
+      "name": "Run key",
+      "type": "rich_text"
+    }
+  },
+  "type": "syncedFromProd"
+}

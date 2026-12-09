@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+workers.json
+.notion-ids.json
+.env
+.env.*
+.dev-shell/
+data/worker_*.json
